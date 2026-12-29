@@ -2,7 +2,7 @@
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/RRMaximiliano/ietoolkit-r/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/RRMaximiliano/ietoolkit-r/actions/workflows/R-CMD-check.yaml)
-[![pkgdown](https://github.com/RRMaximiliano/ietoolkit-r/actions/workflows/pkgdown.yaml/badge.svg)](https://rrmaximiliano.github.io/ietoolkit-r/)
+[![pkgdown](https://github.com/RRMaximiliano/ietoolkit-r/actions/workflows/pkgdown.yaml/badge.svg)](https://www.rrmaximiliano.com/ietoolkit-r/)
 ![Lifecycle: alpha](https://img.shields.io/badge/lifecycle-alpha-orange.svg)
 <!-- badges: end -->
 
@@ -47,7 +47,7 @@ remotes::install_github("RRMaximiliano/ietoolkit-r")
 | `iegitaddmd` | `iegitaddmd()` | Placeholder files that let Git track empty folders |
 | `ietoolkit` | `ietoolkit()` | Version of the package and of the Stata code it ports |
 
-The [website](https://rrmaximiliano.github.io/ietoolkit-r/) has one page per
+The [website](https://www.rrmaximiliano.com/ietoolkit-r/) has one page per
 command that runs the same examples in Stata and R and shows the two outputs
 next to each other.
 
@@ -90,7 +90,7 @@ Each do-file runs the command on the package's example data in Stata and
 stores what Stata produces: result matrices at full precision, exported
 tables, created datasets and folder trees, and graphs. The test suite runs
 the same specifications in R and compares the results with those files. The
-[validation page](https://rrmaximiliano.github.io/ietoolkit-r/articles/validation.html)
+[validation page](https://www.rrmaximiliano.com/ietoolkit-r/articles/validation.html)
 reruns the comparisons each time the website is built and lists any
 difference.
 

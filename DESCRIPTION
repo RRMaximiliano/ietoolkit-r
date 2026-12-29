@@ -18,7 +18,7 @@ Description: Base R implementations of the commands in the Stata package
     (iekdensity) and session set-up (ieboilstart). Estimates reproduce the
     Stata implementation, including its small-sample variance corrections.
 License: MIT + file LICENSE
-URL: https://github.com/RRMaximiliano/ietoolkit-r, https://rrmaximiliano.github.io/ietoolkit-r/
+URL: https://github.com/RRMaximiliano/ietoolkit-r, https://www.rrmaximiliano.com/ietoolkit-r/
 BugReports: https://github.com/RRMaximiliano/ietoolkit-r/issues
 Depends: R (>= 4.1.0)
 Imports:

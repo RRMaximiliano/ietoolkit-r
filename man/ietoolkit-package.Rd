@@ -11,7 +11,7 @@ Base R implementations of the commands in the Stata package 'ietoolkit' develope
 Useful links:
 \itemize{
   \item \url{https://github.com/RRMaximiliano/ietoolkit-r}
-  \item \url{https://rrmaximiliano.github.io/ietoolkit-r/}
+  \item \url{https://www.rrmaximiliano.com/ietoolkit-r/}
   \item Report bugs at \url{https://github.com/RRMaximiliano/ietoolkit-r/issues}
 }
 
