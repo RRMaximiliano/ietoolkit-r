@@ -4,6 +4,8 @@
 
 - [`iebaltab()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iebaltab.md)
   : Balance tables with multiple groups or treatment arms
+- [`as.data.frame(`*`<iebaltab>`*`)`](https://www.rrmaximiliano.com/ietoolkit-r/reference/as.data.frame.iebaltab.md)
+  : Convert iebaltab results to a data frame
 - [`ieddtab()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieddtab.md)
   : Difference-in-differences tables
 - [`iematch()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iematch.md)

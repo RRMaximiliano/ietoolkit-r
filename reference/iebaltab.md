@@ -46,6 +46,7 @@ iebaltab(
   texlabel = NULL,
   texdocument = FALSE,
   texcolwidth = NULL,
+  browse = FALSE,
   subset = NULL,
   reps = 50L,
   seed = NULL
@@ -202,6 +203,16 @@ iebaltab(
 
   Width of the first LaTeX column, such as `"5cm"`.
 
+- browse:
+
+  Return the table as a data frame instead of an `iebaltab` object, the
+  counterpart of Stata's `browse` option, which replaces the data in
+  memory with the table. The data frame has one character column per
+  table column, named `v1`, `v2`, ... as in Stata, and the full
+  `iebaltab` object is kept in its `"iebaltab"` attribute. Files
+  requested with `savecsv` and the other export arguments are still
+  written.
+
 - subset:
 
   Optional logical expression evaluated in `data`, the equivalent of
@@ -217,7 +228,10 @@ An object of class `iebaltab`: a list with the result matrices `rmat`
 and `fmat` (named exactly as Stata's `r(iebtab_rmat)` and
 `r(iebtab_fmat)`), the missing-value codes `rmat_codes` and
 `fmat_codes`, the exported `table` as a character matrix, and the
-`note`. The object prints as a formatted table.
+`note`. The object prints as a formatted table, and
+[as.data.frame()](https://www.rrmaximiliano.com/ietoolkit-r/reference/as.data.frame.iebaltab.md)
+converts the statistics to a data frame. With `browse = TRUE`, the
+formatted table as a data frame.
 
 ## Estimation
 
@@ -244,6 +258,11 @@ clusters, `.f` F-test not requested, `.m` section skipped with
 `stats = "pair(none)"`, `.n` R-squared undefined, `.o` a balance
 variable was omitted from the F-test, `.t` no total column, `.v`
 R-squared of one.
+
+## See also
+
+[`as.data.frame.iebaltab()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/as.data.frame.iebaltab.md)
+for the statistics as a data frame.
 
 ## Examples
 
@@ -275,4 +294,53 @@ bt
 #> feqtest = TRUE)]
 bt$rmat["income", "p_1_0"]
 #> [1] 0.7920126
+
+# The statistics as a data frame, one row per balance variable ...
+head(as.data.frame(bt)[, c("variable", "mean_0", "mean_1", "diff_1_0", "p_1_0")])
+#>     variable       mean_0       mean_1     diff_1_0     p_1_0
+#> 1        age   41.2161017   40.0280899  -1.18801181 0.3042875
+#> 2     female    0.4291667    0.4833333   0.05416667 0.3350399
+#> 3 educ_years    7.0333333    7.3277778   0.29444444 0.5578109
+#> 4     income 3677.4461538 3802.5056497 125.05949587 0.7920126
+# ... or one row per statistic
+head(as.data.frame(bt, shape = "long"))
+#>   variable label section group group_label stat        value missing
+#> 1      age   age    desc     0     Control    n  236.0000000        
+#> 2      age   age    desc     0     Control   cl   24.0000000        
+#> 3      age   age    desc     0     Control mean   41.2161017        
+#> 4      age   age    desc     0     Control  var 1388.1729919        
+#> 5      age   age    desc     0     Control   se    0.7795351        
+#> 6      age   age    desc     0     Control   sd   11.9754452        
+
+# The formatted table as a data frame, as Stata's browse option shows it
+tab <- iebaltab(ie_sample, c("age", "female"), groupvar = "treatment",
+                control = 0, browse = TRUE)
+tab
+#>                                                                                                                                                                                                                                                                                                                                                                    v1
+#> 1                                                                                                                                                                                                                                                                                                                                                                    
+#> 2                                                                                                                                                                                                                                                                                                                                                                    
+#> 3                                                                                                                                                                                                                                                                                                                                                            Variable
+#> 4                                                                                                                                                                                                                                                                                                                                                                 age
+#> 5                                                                                                                                                                                                                                                                                                                                                                    
+#> 6                                                                                                                                                                                                                                                                                                                                                              female
+#> 7                                                                                                                                                                                                                                                                                                                                                                    
+#> 8 If the table includes missing values (.n, .o, .v etc.) see the Missing values section in the help file for the Stata command iebaltab for definitions of these values. Significance: ***=.01, **=.05, *=.1. Full user input as written by user: [iebaltab(data = ie_sample, balancevars = c("age", "female"), groupvar = "treatment", control = 0, browse = TRUE)] 
+#>    v2        v3  v4          v5  v6          v7  v8              v9 v10
+#> 1          (1)             (2)             (3)              (2)-(1)    
+#> 2       Control     Treatment A     Treatment B     Pairwise t-test    
+#> 3   N Mean/(SE)   N   Mean/(SE)   N   Mean/(SE)   N Mean difference   N
+#> 4 236    41.216 178      40.028 174      39.971 414          -1.188 410
+#> 5       (0.759)         (0.963)         (0.852)                        
+#> 6 240     0.429 180       0.483 180       0.428 420           0.054 420
+#> 7       (0.032)         (0.037)         (0.037)                        
+#> 8                                                                      
+#>               v11
+#> 1         (3)-(1)
+#> 2 Pairwise t-test
+#> 3 Mean difference
+#> 4          -1.245
+#> 5                
+#> 6          -0.001
+#> 7                
+#> 8                
 ```

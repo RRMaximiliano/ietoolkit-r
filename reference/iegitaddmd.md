@@ -114,11 +114,11 @@ repo <- file.path(tempdir(), "my_repository")
 dir.create(file.path(repo, "data", "raw"), recursive = TRUE)
 dir.create(file.path(repo, "output"))
 iegitaddmd(repo, dryrun = TRUE)
-#> DRY RUN! Without `dryrun = TRUE` the file [/tmp/Rtmpufeg5S/my_repository/data/raw/README.md] would have been created.
-#> DRY RUN! Without `dryrun = TRUE` the file [/tmp/Rtmpufeg5S/my_repository/output/README.md] would have been created.
+#> DRY RUN! Without `dryrun = TRUE` the file [/tmp/RtmpaPoCPb/my_repository/data/raw/README.md] would have been created.
+#> DRY RUN! Without `dryrun = TRUE` the file [/tmp/RtmpaPoCPb/my_repository/output/README.md] would have been created.
 iegitaddmd(repo, automatic = TRUE)
-#> File [/tmp/Rtmpufeg5S/my_repository/data/raw/README.md] created.
-#> File [/tmp/Rtmpufeg5S/my_repository/output/README.md] created.
+#> File [/tmp/RtmpaPoCPb/my_repository/data/raw/README.md] created.
+#> File [/tmp/RtmpaPoCPb/my_repository/output/README.md] created.
 list.files(repo, recursive = TRUE)
 #> [1] "data/raw/README.md" "output/README.md"  
 unlink(repo, recursive = TRUE)

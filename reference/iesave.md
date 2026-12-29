@@ -164,8 +164,8 @@ Stata report:
 ``` r
 f <- file.path(tempdir(), "sample.rds")
 res <- iesave(ie_sample, f, idvars = "hhid", replace = TRUE, report = TRUE)
-#> Meta data saved to /tmp/Rtmpufeg5S/sample.md
-#> Data saved in .rds format at /tmp/Rtmpufeg5S/sample.rds
+#> Meta data saved to /tmp/RtmpaPoCPb/sample.md
+#> Data saved in .rds format at /tmp/RtmpaPoCPb/sample.rds
 cat(readLines(res$report_file, n = 20), sep = "\n")
 #> This report was created by the R function iesave() in the ietoolkit R package (version 0.1.0), a port of the Stata command iesave (ietoolkit version 7.5). Read more about this command and the purpose of this report on https://dimewiki.worldbank.org/iesave
 #> 
@@ -175,7 +175,7 @@ cat(readLines(res$report_file, n = 20), sep = "\n")
 #> - **.dta version used:** none (saved as .rds)
 #> - **Data signature:** 600:15:fe4b5c477bcf624424d41ad72aa29e31
 #> - **Last saved by:** User info withheld, see option userinfo in command iesave.
-#> - **Last saved at:** 02:43:29 29 Dec 2026
+#> - **Last saved at:** 02:56:27 29 Dec 2026
 #> 
 #> ## Variable type: String
 #> 
@@ -203,5 +203,5 @@ if (requireNamespace("haven", quietly = TRUE)) {
          version = 13.1, replace = TRUE)
 }
 #> `version = 13.1` was specified but version 13 will be used as not all Stata versions have a corresponding .dta version and .dta version 13 is the highest version that can be read in Stata 13.1.
-#> Data saved in .dta version 13 at /tmp/Rtmpufeg5S/sample.dta
+#> Data saved in .dta version 13 at /tmp/RtmpaPoCPb/sample.dta
 ```

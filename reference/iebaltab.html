@@ -107,6 +107,7 @@ table to CSV, Excel or LaTeX in the same layout.</p>
 <span>  texlabel <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  texdocument <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  texcolwidth <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  browse <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  subset <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  reps <span class="op">=</span> <span class="fl">50L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -268,6 +269,16 @@ titles.</p></dd>
 <dd><p>Width of the first LaTeX column, such as <code>"5cm"</code>.</p></dd>
 
 
+<dt id="arg-browse">browse<a class="anchor" aria-label="anchor" href="#arg-browse"></a></dt>
+<dd><p>Return the table as a data frame instead of an <code>iebaltab</code>
+object, the counterpart of Stata's <code>browse</code> option, which replaces the
+data in memory with the table. The data frame has one character
+column per table column, named <code>v1</code>, <code>v2</code>, ... as in Stata, and the
+full <code>iebaltab</code> object is kept in its <code>"iebaltab"</code> attribute. Files
+requested with <code>savecsv</code> and the other export arguments are still
+written.</p></dd>
+
+
 <dt id="arg-subset">subset<a class="anchor" aria-label="anchor" href="#arg-subset"></a></dt>
 <dd><p>Optional logical expression evaluated in <code>data</code>, the
 equivalent of Stata's <code>if</code>.</p></dd>
@@ -283,7 +294,9 @@ equivalent of Stata's <code>if</code>.</p></dd>
 <code>rmat</code> and <code>fmat</code> (named exactly as Stata's <code>r(iebtab_rmat)</code> and
 <code>r(iebtab_fmat)</code>), the missing-value codes <code>rmat_codes</code> and
 <code>fmat_codes</code>, the exported <code>table</code> as a character matrix, and the
-<code>note</code>. The object prints as a formatted table.</p>
+<code>note</code>. The object prints as a formatted table, and
+<a href="as.data.frame.iebaltab.html">as.data.frame()</a> converts the statistics to a
+data frame. With <code>browse = TRUE</code>, the formatted table as a data frame.</p>
     </div>
     <div class="section level2">
     <h2 id="estimation">Estimation<a class="anchor" aria-label="anchor" href="#estimation"></a></h2>
@@ -312,6 +325,10 @@ missing code that explains why: <code>.b</code> bootstrap (no variance), <code>.
 clusters, <code>.f</code> F-test not requested, <code>.m</code> section skipped with
 <code>stats = "pair(none)"</code>, <code>.n</code> R-squared undefined, <code>.o</code> a balance variable
 was omitted from the F-test, <code>.t</code> no total column, <code>.v</code> R-squared of one.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="as.data.frame.iebaltab.html">as.data.frame.iebaltab()</a></code> for the statistics as a data frame.</p></div>
     </div>
 
     <div class="section level2">
@@ -343,6 +360,55 @@ was omitted from the F-test, <code>.t</code> no total column, <code>.v</code> R-
 <span class="r-out co"><span class="r-pr">#&gt;</span> feqtest = TRUE)]</span>
 <span class="r-in"><span><span class="va">bt</span><span class="op">$</span><span class="va">rmat</span><span class="op">[</span><span class="st">"income"</span>, <span class="st">"p_1_0"</span><span class="op">]</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] 0.7920126</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The statistics as a data frame, one row per balance variable ...</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">bt</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"variable"</span>, <span class="st">"mean_0"</span>, <span class="st">"mean_1"</span>, <span class="st">"diff_1_0"</span>, <span class="st">"p_1_0"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     variable       mean_0       mean_1     diff_1_0     p_1_0</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        age   41.2161017   40.0280899  -1.18801181 0.3042875</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2     female    0.4291667    0.4833333   0.05416667 0.3350399</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 educ_years    7.0333333    7.3277778   0.29444444 0.5578109</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4     income 3677.4461538 3802.5056497 125.05949587 0.7920126</span>
+<span class="r-in"><span><span class="co"># ... or one row per statistic</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">bt</span>, shape <span class="op">=</span> <span class="st">"long"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   variable label section group group_label stat        value missing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      age   age    desc     0     Control    n  236.0000000        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2      age   age    desc     0     Control   cl   24.0000000        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      age   age    desc     0     Control mean   41.2161017        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      age   age    desc     0     Control  var 1388.1729919        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      age   age    desc     0     Control   se    0.7795351        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6      age   age    desc     0     Control   sd   11.9754452        </span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The formatted table as a data frame, as Stata's browse option shows it</span></span></span>
+<span class="r-in"><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu">iebaltab</span><span class="op">(</span><span class="va">ie_sample</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"female"</span><span class="op">)</span>, groupvar <span class="op">=</span> <span class="st">"treatment"</span>,</span></span>
+<span class="r-in"><span>                control <span class="op">=</span> <span class="fl">0</span>, browse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tab</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                                                                                                                                                                                                    v1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                                                                                                                                                                                                                                                                                                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                                                                                                                                                                                                                                                                                                                                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                                                                                                                                                                                                            Variable</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                                                                                                                                                                                                                                                                                                 age</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                                                                                                                                                                                                                                                                                                                                                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                                                                                                                                                                                                                                                                                                                                                              female</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                                                                                                                                                                                                                                                                                                                                                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8 If the table includes missing values (.n, .o, .v etc.) see the Missing values section in the help file for the Stata command iebaltab for definitions of these values. Significance: ***=.01, **=.05, *=.1. Full user input as written by user: [iebaltab(data = ie_sample, balancevars = c("age", "female"), groupvar = "treatment", control = 0, browse = TRUE)] </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    v2        v3  v4          v5  v6          v7  v8              v9 v10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1          (1)             (2)             (3)              (2)-(1)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2       Control     Treatment A     Treatment B     Pairwise t-test    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   N Mean/(SE)   N   Mean/(SE)   N   Mean/(SE)   N Mean difference   N</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 236    41.216 178      40.028 174      39.971 414          -1.188 410</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5       (0.759)         (0.963)         (0.852)                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 240     0.429 180       0.483 180       0.428 420           0.054 420</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7       (0.032)         (0.037)         (0.037)                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                                                                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>               v11</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1         (3)-(1)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Pairwise t-test</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Mean difference</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4          -1.245</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6          -0.001</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8                </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -621,6 +621,97 @@ The LaTeX files that Stata and R write are identical apart from the
 comment lines at the top, which name the program that wrote them. The
 test suite compares the LaTeX output of every example above.
 
+## The table as a data frame
+
+Stata’s `browse` option replaces the data in memory with the table, as
+string variables `v1`, `v2`, and so on. `browse = TRUE` returns the same
+table as a data frame of strings with the same column names.
+
+Stata
+
+``` ie-code
+iebaltab age female educ_years income, ///
+  groupvar(treatment) control(0) total ///
+  vce(cluster village) feqtest browse
+browse
+```
+
+| v1 | v2 | v3 | v4 | v5 | v6 | v7 | v8 | v9 | v10 | v11 | v12 | v13 | v14 | v15 |
+|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|
+|  |  | \(1\) |  | \(2\) |  | \(3\) |  | \(4\) |  | F-test for balance |  | (3)-(2) |  | (4)-(2) |
+|  |  | Total |  | Control |  | Treatment A |  | Treatment B |  | across all groups |  | Pairwise t-test |  | Pairwise t-test |
+| Variable | N/Clusters | Mean/(SE) | N/Clusters | Mean/(SE) | N/Clusters | Mean/(SE) | N/Clusters | Mean/(SE) | N/Clusters | F-stat/P-value | N/Clusters | Mean difference | N/Clusters | Mean difference |
+| age | 588 | 40.488 | 236 | 41.216 | 178 | 40.028 | 174 | 39.971 | 588 | 0.713 | 414 | -1.188 | 410 | -1.245 |
+|  | 60 | (0.515) | 24 | (0.780) | 18 | (0.853) | 18 | (1.083) | 60 | 0.494 | 42 |  | 42 |  |
+| female | 600 | 0.445 | 240 | 0.429 | 180 | 0.483 | 180 | 0.428 | 600 | 0.600 | 420 | 0.054 | 420 | -0.001 |
+|  | 60 | (0.022) | 24 | (0.035) | 18 | (0.044) | 18 | (0.039) | 60 | 0.552 | 42 |  | 42 |  |
+| educ_years | 600 | 7.173 | 240 | 7.033 | 180 | 7.328 | 180 | 7.206 | 600 | 0.183 | 420 | 0.294 | 420 | 0.172 |
+|  | 60 | (0.192) | 24 | (0.331) | 18 | (0.381) | 18 | (0.286) | 60 | 0.833 | 42 |  | 42 |  |
+| income | 582 | 3739.015 | 234 | 3677.446 | 177 | 3802.506 | 171 | 3757.547 | 582 | 0.036 | 411 | 125.059 | 405 | 80.101 |
+|  | 60 | (193.738) | 24 | (360.410) | 18 | (311.603) | 18 | (317.726) | 60 | 0.965 | 42 |  | 42 |  |
+| If the table includes missing values (.n, .o, .v etc.) see the Missing values section in the help file for the Stata command iebaltab for definitions of these values. Significance: \*\*\*=.01, \*\*=.05, \*=.1. Errors are clustered at variable: \[village\]. Full user input as written by user: \[iebaltab age female educ_years income, groupvar(treatment) control(0) total vce(cluster village) feqtest browse\] |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+R
+
+``` ie-code
+tab <- iebaltab(ie_sample,
+  c("age", "female", "educ_years", "income"),
+  groupvar = "treatment", control = 0, total = TRUE,
+  vce = "cluster village", feqtest = TRUE,
+  browse = TRUE)
+View(tab)
+```
+
+| v1 | v2 | v3 | v4 | v5 | v6 | v7 | v8 | v9 | v10 | v11 | v12 | v13 | v14 | v15 |
+|----|----|----|----|----|----|----|----|----|----|----|----|----|----|----|
+|  |  | \(1\) |  | \(2\) |  | \(3\) |  | \(4\) |  | F-test for balance |  | (3)-(2) |  | (4)-(2) |
+|  |  | Total |  | Control |  | Treatment A |  | Treatment B |  | across all groups |  | Pairwise t-test |  | Pairwise t-test |
+| Variable | N/Clusters | Mean/(SE) | N/Clusters | Mean/(SE) | N/Clusters | Mean/(SE) | N/Clusters | Mean/(SE) | N/Clusters | F-stat/P-value | N/Clusters | Mean difference | N/Clusters | Mean difference |
+| age | 588 | 40.488 | 236 | 41.216 | 178 | 40.028 | 174 | 39.971 | 588 | 0.713 | 414 | -1.188 | 410 | -1.245 |
+|  | 60 | (0.515) | 24 | (0.780) | 18 | (0.853) | 18 | (1.083) | 60 | 0.494 | 42 |  | 42 |  |
+| female | 600 | 0.445 | 240 | 0.429 | 180 | 0.483 | 180 | 0.428 | 600 | 0.600 | 420 | 0.054 | 420 | -0.001 |
+|  | 60 | (0.022) | 24 | (0.035) | 18 | (0.044) | 18 | (0.039) | 60 | 0.552 | 42 |  | 42 |  |
+| educ_years | 600 | 7.173 | 240 | 7.033 | 180 | 7.328 | 180 | 7.206 | 600 | 0.183 | 420 | 0.294 | 420 | 0.172 |
+|  | 60 | (0.192) | 24 | (0.331) | 18 | (0.381) | 18 | (0.286) | 60 | 0.833 | 42 |  | 42 |  |
+| income | 582 | 3739.015 | 234 | 3677.446 | 177 | 3802.506 | 171 | 3757.547 | 582 | 0.036 | 411 | 125.059 | 405 | 80.101 |
+|  | 60 | (193.738) | 24 | (360.410) | 18 | (311.603) | 18 | (317.726) | 60 | 0.965 | 42 |  | 42 |  |
+| If the table includes missing values (.n, .o, .v etc.) see the Missing values section in the help file for the Stata command iebaltab for definitions of these values. Significance: \*\*\*=.01, \*\*=.05, \*=.1. Errors are clustered at variable: \[village\]. Full user input as written by user: \[iebaltab(data = ie_sample, balancevars = c("age", "female", "educ_years", "income"), groupvar = "treatment", control = 0, total = TRUE, vce = "cluster village", feqtest = TRUE, browse = TRUE)\] |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
+
+**✔ Same result as Stata** — variable names and all 180 cells identical,
+apart from the echo of the command in the note.
+
+For further analysis,
+[`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns
+the unrounded statistics: one row per balance variable with one column
+per statistic in the default wide shape, or one row per statistic with
+`shape = "long"`.
+
+``` r
+
+bt <- iebaltab(ie_sample, c("age", "female", "income"),
+               groupvar = "treatment", control = 0, ftest = TRUE)
+as.data.frame(bt)[, c("variable", "mean_0", "mean_1", "diff_1_0", "p_1_0")]
+```
+
+    ##   variable       mean_0       mean_1     diff_1_0     p_1_0
+    ## 1      age   41.2161017   40.0280899  -1.18801181 0.3264371
+    ## 2   female    0.4291667    0.4833333   0.05416667 0.2707977
+    ## 3   income 3677.4461538 3802.5056497 125.05949587 0.6734420
+
+``` r
+
+long <- as.data.frame(bt, shape = "long")
+long[long$stat == "p" & long$section == "pair", ]
+```
+
+    ##     variable  label section group           group_label stat     value missing
+    ## 30       age    age    pair   1_0 Treatment A - Control    p 0.3264371        
+    ## 40       age    age    pair   2_0 Treatment B - Control    p 0.2784312        
+    ## 78    female female    pair   1_0 Treatment A - Control    p 0.2707977        
+    ## 88    female female    pair   2_0 Treatment B - Control    p 0.9773599        
+    ## 126   income income    pair   1_0 Treatment A - Control    p 0.6734420        
+    ## 136   income income    pair   2_0 Treatment B - Control    p 0.7815200
+
 ## Result matrices
 
 Every statistic is also returned in matrices named as in Stata. The

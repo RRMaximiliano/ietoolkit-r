@@ -4499,12 +4499,476 @@ comment lines at the top, which name the program that wrote them. The
 test suite compares the LaTeX output of every example above.</p>
 </div>
 <div class="section level2">
+<h2 id="the-table-as-a-data-frame">The table as a data frame<a class="anchor" aria-label="anchor" href="#the-table-as-a-data-frame"></a>
+</h2>
+<p>Stata’s <code>browse</code> option replaces the data in memory with
+the table, as string variables <code>v1</code>, <code>v2</code>, and so
+on. <code>browse = TRUE</code> returns the same table as a data frame of
+strings with the same column names.</p>
+<div class="sbs">
+<div class="sbs-col stata">
+<div class="sbs-title">Stata</div>
+<pre class="ie-code stata"><code>iebaltab age female educ_years income, ///
+  groupvar(treatment) control(0) total ///
+  vce(cluster village) feqtest browse
+browse</code></pre>
+<div class="table-wrap"><table class="table ie-table">
+<tr>
+<th>v1</th>
+<th>v2</th>
+<th>v3</th>
+<th>v4</th>
+<th>v5</th>
+<th>v6</th>
+<th>v7</th>
+<th>v8</th>
+<th>v9</th>
+<th>v10</th>
+<th>v11</th>
+<th>v12</th>
+<th>v13</th>
+<th>v14</th>
+<th>v15</th>
+</tr>
+<tr>
+<th></th>
+<th></th>
+<th> (1) </th>
+<th></th>
+<th> (2) </th>
+<th></th>
+<th> (3) </th>
+<th></th>
+<th> (4) </th>
+<th></th>
+<th>F-test for balance</th>
+<th></th>
+<th>(3)-(2)</th>
+<th></th>
+<th>(4)-(2)</th>
+</tr>
+<tr>
+<th></th>
+<th></th>
+<th>Total</th>
+<th></th>
+<th>Control</th>
+<th></th>
+<th>Treatment A</th>
+<th></th>
+<th>Treatment B</th>
+<th></th>
+<th>across all groups</th>
+<th></th>
+<th>Pairwise t-test</th>
+<th></th>
+<th>Pairwise t-test</th>
+</tr>
+<tr>
+<th>Variable</th>
+<th>N/Clusters</th>
+<th>Mean/(SE)</th>
+<th>N/Clusters</th>
+<th>Mean/(SE)</th>
+<th>N/Clusters</th>
+<th>Mean/(SE)</th>
+<th>N/Clusters</th>
+<th>Mean/(SE)</th>
+<th>N/Clusters</th>
+<th>F-stat/P-value</th>
+<th>N/Clusters</th>
+<th>Mean difference</th>
+<th>N/Clusters</th>
+<th>Mean difference</th>
+</tr>
+<tr>
+<td>age</td>
+<td>588</td>
+<td>40.488</td>
+<td>236</td>
+<td>41.216</td>
+<td>178</td>
+<td>40.028</td>
+<td>174</td>
+<td>39.971</td>
+<td>588</td>
+<td>0.713</td>
+<td>414</td>
+<td>-1.188</td>
+<td>410</td>
+<td>-1.245</td>
+</tr>
+<tr>
+<td></td>
+<td>60</td>
+<td>(0.515)</td>
+<td>24</td>
+<td>(0.780)</td>
+<td>18</td>
+<td>(0.853)</td>
+<td>18</td>
+<td>(1.083)</td>
+<td>60</td>
+<td>0.494</td>
+<td>42</td>
+<td></td>
+<td>42</td>
+<td></td>
+</tr>
+<tr>
+<td>female</td>
+<td>600</td>
+<td>0.445</td>
+<td>240</td>
+<td>0.429</td>
+<td>180</td>
+<td>0.483</td>
+<td>180</td>
+<td>0.428</td>
+<td>600</td>
+<td>0.600</td>
+<td>420</td>
+<td>0.054</td>
+<td>420</td>
+<td>-0.001</td>
+</tr>
+<tr>
+<td></td>
+<td>60</td>
+<td>(0.022)</td>
+<td>24</td>
+<td>(0.035)</td>
+<td>18</td>
+<td>(0.044)</td>
+<td>18</td>
+<td>(0.039)</td>
+<td>60</td>
+<td>0.552</td>
+<td>42</td>
+<td></td>
+<td>42</td>
+<td></td>
+</tr>
+<tr>
+<td>educ_years</td>
+<td>600</td>
+<td>7.173</td>
+<td>240</td>
+<td>7.033</td>
+<td>180</td>
+<td>7.328</td>
+<td>180</td>
+<td>7.206</td>
+<td>600</td>
+<td>0.183</td>
+<td>420</td>
+<td>0.294</td>
+<td>420</td>
+<td>0.172</td>
+</tr>
+<tr>
+<td></td>
+<td>60</td>
+<td>(0.192)</td>
+<td>24</td>
+<td>(0.331)</td>
+<td>18</td>
+<td>(0.381)</td>
+<td>18</td>
+<td>(0.286)</td>
+<td>60</td>
+<td>0.833</td>
+<td>42</td>
+<td></td>
+<td>42</td>
+<td></td>
+</tr>
+<tr>
+<td>income</td>
+<td>582</td>
+<td>3739.015</td>
+<td>234</td>
+<td>3677.446</td>
+<td>177</td>
+<td>3802.506</td>
+<td>171</td>
+<td>3757.547</td>
+<td>582</td>
+<td>0.036</td>
+<td>411</td>
+<td>125.059</td>
+<td>405</td>
+<td>80.101</td>
+</tr>
+<tr>
+<td></td>
+<td>60</td>
+<td>(193.738)</td>
+<td>24</td>
+<td>(360.410)</td>
+<td>18</td>
+<td>(311.603)</td>
+<td>18</td>
+<td>(317.726)</td>
+<td>60</td>
+<td>0.965</td>
+<td>42</td>
+<td></td>
+<td>42</td>
+<td></td>
+</tr>
+<tr class="note"><td colspan="15">If the table includes missing values (.n, .o, .v etc.) see the Missing values section in the help file for the Stata command iebaltab for definitions of these values. Significance: ***=.01, **=.05, *=.1. Errors are clustered at variable: [village]. Full user input as written by user: [iebaltab age female educ_years income, groupvar(treatment) control(0) total vce(cluster village) feqtest browse] </td></tr>
+</table></div>
+</div>
+<div class="sbs-col r">
+<div class="sbs-title">R</div>
+<pre class="ie-code r"><code><span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/iebaltab.html">iebaltab</a></span><span class="op">(</span><span class="va">ie_sample</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"female"</span>, <span class="st">"educ_years"</span>, <span class="st">"income"</span><span class="op">)</span>,</span>
+<span>  groupvar <span class="op">=</span> <span class="st">"treatment"</span>, control <span class="op">=</span> <span class="fl">0</span>, total <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  vce <span class="op">=</span> <span class="st">"cluster village"</span>, feqtest <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  browse <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/View.html" class="external-link">View</a></span><span class="op">(</span><span class="va">tab</span><span class="op">)</span></span></code></pre>
+<div class="table-wrap"><table class="table ie-table">
+<tr>
+<th>v1</th>
+<th>v2</th>
+<th>v3</th>
+<th>v4</th>
+<th>v5</th>
+<th>v6</th>
+<th>v7</th>
+<th>v8</th>
+<th>v9</th>
+<th>v10</th>
+<th>v11</th>
+<th>v12</th>
+<th>v13</th>
+<th>v14</th>
+<th>v15</th>
+</tr>
+<tr>
+<th></th>
+<th></th>
+<th> (1) </th>
+<th></th>
+<th> (2) </th>
+<th></th>
+<th> (3) </th>
+<th></th>
+<th> (4) </th>
+<th></th>
+<th>F-test for balance</th>
+<th></th>
+<th>(3)-(2)</th>
+<th></th>
+<th>(4)-(2)</th>
+</tr>
+<tr>
+<th></th>
+<th></th>
+<th>Total</th>
+<th></th>
+<th>Control</th>
+<th></th>
+<th>Treatment A</th>
+<th></th>
+<th>Treatment B</th>
+<th></th>
+<th>across all groups</th>
+<th></th>
+<th>Pairwise t-test</th>
+<th></th>
+<th>Pairwise t-test</th>
+</tr>
+<tr>
+<th>Variable</th>
+<th>N/Clusters</th>
+<th>Mean/(SE)</th>
+<th>N/Clusters</th>
+<th>Mean/(SE)</th>
+<th>N/Clusters</th>
+<th>Mean/(SE)</th>
+<th>N/Clusters</th>
+<th>Mean/(SE)</th>
+<th>N/Clusters</th>
+<th>F-stat/P-value</th>
+<th>N/Clusters</th>
+<th>Mean difference</th>
+<th>N/Clusters</th>
+<th>Mean difference</th>
+</tr>
+<tr>
+<td>age</td>
+<td>588</td>
+<td>40.488</td>
+<td>236</td>
+<td>41.216</td>
+<td>178</td>
+<td>40.028</td>
+<td>174</td>
+<td>39.971</td>
+<td>588</td>
+<td>0.713</td>
+<td>414</td>
+<td>-1.188</td>
+<td>410</td>
+<td>-1.245</td>
+</tr>
+<tr>
+<td></td>
+<td>60</td>
+<td>(0.515)</td>
+<td>24</td>
+<td>(0.780)</td>
+<td>18</td>
+<td>(0.853)</td>
+<td>18</td>
+<td>(1.083)</td>
+<td>60</td>
+<td>0.494</td>
+<td>42</td>
+<td></td>
+<td>42</td>
+<td></td>
+</tr>
+<tr>
+<td>female</td>
+<td>600</td>
+<td>0.445</td>
+<td>240</td>
+<td>0.429</td>
+<td>180</td>
+<td>0.483</td>
+<td>180</td>
+<td>0.428</td>
+<td>600</td>
+<td>0.600</td>
+<td>420</td>
+<td>0.054</td>
+<td>420</td>
+<td>-0.001</td>
+</tr>
+<tr>
+<td></td>
+<td>60</td>
+<td>(0.022)</td>
+<td>24</td>
+<td>(0.035)</td>
+<td>18</td>
+<td>(0.044)</td>
+<td>18</td>
+<td>(0.039)</td>
+<td>60</td>
+<td>0.552</td>
+<td>42</td>
+<td></td>
+<td>42</td>
+<td></td>
+</tr>
+<tr>
+<td>educ_years</td>
+<td>600</td>
+<td>7.173</td>
+<td>240</td>
+<td>7.033</td>
+<td>180</td>
+<td>7.328</td>
+<td>180</td>
+<td>7.206</td>
+<td>600</td>
+<td>0.183</td>
+<td>420</td>
+<td>0.294</td>
+<td>420</td>
+<td>0.172</td>
+</tr>
+<tr>
+<td></td>
+<td>60</td>
+<td>(0.192)</td>
+<td>24</td>
+<td>(0.331)</td>
+<td>18</td>
+<td>(0.381)</td>
+<td>18</td>
+<td>(0.286)</td>
+<td>60</td>
+<td>0.833</td>
+<td>42</td>
+<td></td>
+<td>42</td>
+<td></td>
+</tr>
+<tr>
+<td>income</td>
+<td>582</td>
+<td>3739.015</td>
+<td>234</td>
+<td>3677.446</td>
+<td>177</td>
+<td>3802.506</td>
+<td>171</td>
+<td>3757.547</td>
+<td>582</td>
+<td>0.036</td>
+<td>411</td>
+<td>125.059</td>
+<td>405</td>
+<td>80.101</td>
+</tr>
+<tr>
+<td></td>
+<td>60</td>
+<td>(193.738)</td>
+<td>24</td>
+<td>(360.410)</td>
+<td>18</td>
+<td>(311.603)</td>
+<td>18</td>
+<td>(317.726)</td>
+<td>60</td>
+<td>0.965</td>
+<td>42</td>
+<td></td>
+<td>42</td>
+<td></td>
+</tr>
+<tr class="note"><td colspan="15">If the table includes missing values (.n, .o, .v etc.) see the Missing values section in the help file for the Stata command iebaltab for definitions of these values. Significance: ***=.01, **=.05, *=.1. Errors are clustered at variable: [village]. Full user input as written by user: [iebaltab(data = ie_sample, balancevars = c("age", "female", "educ_years", "income"), groupvar = "treatment", control = 0, total = TRUE, vce = "cluster village", feqtest = TRUE, browse = TRUE)] </td></tr>
+</table></div>
+</div>
+</div>
+<div class="ie-check ok">
+<strong>✔ Same result as Stata</strong> — variable names and all 180 cells identical, apart from the echo of the command in the note.</div>
+<p>For further analysis, <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> returns the
+unrounded statistics: one row per balance variable with one column per
+statistic in the default wide shape, or one row per statistic with
+<code>shape = "long"</code>.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bt</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/iebaltab.html">iebaltab</a></span><span class="op">(</span><span class="va">ie_sample</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"female"</span>, <span class="st">"income"</span><span class="op">)</span>,</span>
+<span>               groupvar <span class="op">=</span> <span class="st">"treatment"</span>, control <span class="op">=</span> <span class="fl">0</span>, ftest <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">bt</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"variable"</span>, <span class="st">"mean_0"</span>, <span class="st">"mean_1"</span>, <span class="st">"diff_1_0"</span>, <span class="st">"p_1_0"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<pre><code><span><span class="co">##   variable       mean_0       mean_1     diff_1_0     p_1_0</span></span>
+<span><span class="co">## 1      age   41.2161017   40.0280899  -1.18801181 0.3264371</span></span>
+<span><span class="co">## 2   female    0.4291667    0.4833333   0.05416667 0.2707977</span></span>
+<span><span class="co">## 3   income 3677.4461538 3802.5056497 125.05949587 0.6734420</span></span></code></pre>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">bt</span>, shape <span class="op">=</span> <span class="st">"long"</span><span class="op">)</span></span>
+<span><span class="va">long</span><span class="op">[</span><span class="va">long</span><span class="op">$</span><span class="va">stat</span> <span class="op">==</span> <span class="st">"p"</span> <span class="op">&amp;</span> <span class="va">long</span><span class="op">$</span><span class="va">section</span> <span class="op">==</span> <span class="st">"pair"</span>, <span class="op">]</span></span></code></pre></div>
+<pre><code><span><span class="co">##     variable  label section group           group_label stat     value missing</span></span>
+<span><span class="co">## 30       age    age    pair   1_0 Treatment A - Control    p 0.3264371        </span></span>
+<span><span class="co">## 40       age    age    pair   2_0 Treatment B - Control    p 0.2784312        </span></span>
+<span><span class="co">## 78    female female    pair   1_0 Treatment A - Control    p 0.2707977        </span></span>
+<span><span class="co">## 88    female female    pair   2_0 Treatment B - Control    p 0.9773599        </span></span>
+<span><span class="co">## 126   income income    pair   1_0 Treatment A - Control    p 0.6734420        </span></span>
+<span><span class="co">## 136   income income    pair   2_0 Treatment B - Control    p 0.7815200</span></span></code></pre>
+</div>
+<div class="section level2">
 <h2 id="result-matrices">Result matrices<a class="anchor" aria-label="anchor" href="#result-matrices"></a>
 </h2>
 <p>Every statistic is also returned in matrices named as in Stata. The
 p-value of the test of equal mean income between Treatment A and Control
 from Example 2 is:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/iebaltab.html">iebaltab</a></span><span class="op">(</span><span class="va">ie_sample</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"female"</span>, <span class="st">"educ_years"</span>, <span class="st">"income"</span>, <span class="st">"land_ha"</span><span class="op">)</span>,</span>
 <span>                groupvar <span class="op">=</span> <span class="st">"treatment"</span>, control <span class="op">=</span> <span class="fl">0</span>, total <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                ftest <span class="op">=</span> <span class="cn">TRUE</span>, feqtest <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>

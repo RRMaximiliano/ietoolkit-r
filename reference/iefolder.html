@@ -187,17 +187,17 @@ script that exists in <code>DataWork</code> (<code>main.R</code> or <code>Projec
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">project</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">iefolder</span><span class="op">(</span><span class="st">"new"</span>, <span class="st">"project"</span>, projectfolder <span class="op">=</span> <span class="va">project</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Command ran successfully, a new DataWork folder was created at:</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   1) [/tmp/Rtmpufeg5S/ProjectABC/DataWork]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   1) [/tmp/RtmpaPoCPb/ProjectABC/DataWork]</span>
 <span class="r-in"><span><span class="fu">iefolder</span><span class="op">(</span><span class="st">"new"</span>, <span class="st">"round"</span>, <span class="st">"Baseline"</span>, projectfolder <span class="op">=</span> <span class="va">project</span>,</span></span>
 <span class="r-in"><span>         abbreviation <span class="op">=</span> <span class="st">"BL"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Command ran successfully, for the round [Baseline] the following folders and master script were created:</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   1) [/tmp/Rtmpufeg5S/ProjectABC/DataWork/Baseline]</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   2) [/tmp/Rtmpufeg5S/ProjectABC/DataWork/EncryptedData/Round Baseline Encrypted]</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   3) [/tmp/Rtmpufeg5S/ProjectABC/DataWork/Baseline/Baseline_main.R]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   1) [/tmp/RtmpaPoCPb/ProjectABC/DataWork/Baseline]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   2) [/tmp/RtmpaPoCPb/ProjectABC/DataWork/EncryptedData/Round Baseline Encrypted]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   3) [/tmp/RtmpaPoCPb/ProjectABC/DataWork/Baseline/Baseline_main.R]</span>
 <span class="r-in"><span><span class="fu">iefolder</span><span class="op">(</span><span class="st">"new"</span>, <span class="st">"unitofobs"</span>, <span class="st">"household"</span>, projectfolder <span class="op">=</span> <span class="va">project</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Command ran successfully, for the unit of observation [household] the following folders were created:</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   1) [/tmp/Rtmpufeg5S/ProjectABC/DataWork/MasterData/household]</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   2) [/tmp/Rtmpufeg5S/ProjectABC/DataWork/EncryptedData/Master household Encrypted]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   1) [/tmp/RtmpaPoCPb/ProjectABC/DataWork/MasterData/household]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   2) [/tmp/RtmpaPoCPb/ProjectABC/DataWork/EncryptedData/Master household Encrypted]</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/list.files.html" class="external-link">list.files</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="va">project</span>, <span class="st">"DataWork"</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Baseline/Baseline_main.R"                                              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [2] "Baseline/Dofiles/BL_analysis_main.R"                                   </span>
@@ -212,12 +212,12 @@ script that exists in <code>DataWork</code> (<code>main.R</code> or <code>Projec
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/files2.html" class="external-link">dir.create</a></span><span class="op">(</span><span class="va">project2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">iefolder</span><span class="op">(</span><span class="st">"new project"</span>, projectfolder <span class="op">=</span> <span class="va">project2</span>, language <span class="op">=</span> <span class="st">"stata"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Command ran successfully, a new DataWork folder was created at:</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   1) [/tmp/Rtmpufeg5S/ProjectDEF/DataWork]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   1) [/tmp/RtmpaPoCPb/ProjectDEF/DataWork]</span>
 <span class="r-in"><span><span class="fu">iefolder</span><span class="op">(</span><span class="st">"new round Baseline"</span>, projectfolder <span class="op">=</span> <span class="va">project2</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Command ran successfully, for the round [Baseline] the following folders and master do-file were created:</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   1) [/tmp/Rtmpufeg5S/ProjectDEF/DataWork/Baseline]</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   2) [/tmp/Rtmpufeg5S/ProjectDEF/DataWork/EncryptedData/Round Baseline Encrypted]</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span>   3) [/tmp/Rtmpufeg5S/ProjectDEF/DataWork/Baseline/Baseline_MasterDofile.do]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   1) [/tmp/RtmpaPoCPb/ProjectDEF/DataWork/Baseline]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   2) [/tmp/RtmpaPoCPb/ProjectDEF/DataWork/EncryptedData/Round Baseline Encrypted]</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span>   3) [/tmp/RtmpaPoCPb/ProjectDEF/DataWork/Baseline/Baseline_MasterDofile.do]</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">project</span>, <span class="va">project2</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 </code></pre></div>
     </div>
