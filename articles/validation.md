@@ -28,7 +28,7 @@ the repository. Steps 2 and 3 need only R.
 |:---|---:|---:|---:|---:|---:|:---|
 | [`iebaltab`](https://rrmaximiliano.github.io/ietoolkit-r/articles/iebaltab.md) | 17 | 119 | 0 | 0 | 0 | ✔ pass |
 | [`ieboilstart`](https://rrmaximiliano.github.io/ietoolkit-r/articles/ieboilstart.md) | 6 | 34 | 0 | 0 | 0 | ✔ pass |
-| [`ieddtab`](https://rrmaximiliano.github.io/ietoolkit-r/articles/ieddtab.md) | 17 | 92 | 8 | 0 | 0 | ✘ fail |
+| [`ieddtab`](https://rrmaximiliano.github.io/ietoolkit-r/articles/ieddtab.md) | 17 | 92 | 0 | 0 | 0 | ✔ pass |
 | [`iedropone`](https://rrmaximiliano.github.io/ietoolkit-r/articles/iedropone.md) | 6 | 20 | 0 | 0 | 0 | ✔ pass |
 | [`iefolder`](https://rrmaximiliano.github.io/ietoolkit-r/articles/iefolder.md) | 9 | 112 | 0 | 0 | 0 | ✔ pass |
 | [`iegitaddmd`](https://rrmaximiliano.github.io/ietoolkit-r/articles/iegitaddmd.md) | 13 | 66 | 0 | 0 | 0 | ✔ pass |
@@ -39,7 +39,7 @@ the repository. Steps 2 and 3 need only R.
 | `ietoolkit` | 2 | 6 | 0 | 0 | 0 | ✔ pass |
 
 In total, 778 expectations in 119 tests were run on 29 December 2026
-with R 4.6.2; 8 failed.
+with R 4.6.2; 0 failed.
 
 ## What can and cannot be identical
 

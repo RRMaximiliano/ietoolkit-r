@@ -118,17 +118,17 @@ project <- file.path(tempdir(), "ProjectABC")
 dir.create(project)
 iefolder("new", "project", projectfolder = project)
 #> Command ran successfully, a new DataWork folder was created at:
-#>   1) [/tmp/RtmpoTgB9g/ProjectABC/DataWork]
+#>   1) [/tmp/Rtmpd21TcW/ProjectABC/DataWork]
 iefolder("new", "round", "Baseline", projectfolder = project,
          abbreviation = "BL")
 #> Command ran successfully, for the round [Baseline] the following folders and master script were created:
-#>   1) [/tmp/RtmpoTgB9g/ProjectABC/DataWork/Baseline]
-#>   2) [/tmp/RtmpoTgB9g/ProjectABC/DataWork/EncryptedData/Round Baseline Encrypted]
-#>   3) [/tmp/RtmpoTgB9g/ProjectABC/DataWork/Baseline/Baseline_main.R]
+#>   1) [/tmp/Rtmpd21TcW/ProjectABC/DataWork/Baseline]
+#>   2) [/tmp/Rtmpd21TcW/ProjectABC/DataWork/EncryptedData/Round Baseline Encrypted]
+#>   3) [/tmp/Rtmpd21TcW/ProjectABC/DataWork/Baseline/Baseline_main.R]
 iefolder("new", "unitofobs", "household", projectfolder = project)
 #> Command ran successfully, for the unit of observation [household] the following folders were created:
-#>   1) [/tmp/RtmpoTgB9g/ProjectABC/DataWork/MasterData/household]
-#>   2) [/tmp/RtmpoTgB9g/ProjectABC/DataWork/EncryptedData/Master household Encrypted]
+#>   1) [/tmp/Rtmpd21TcW/ProjectABC/DataWork/MasterData/household]
+#>   2) [/tmp/Rtmpd21TcW/ProjectABC/DataWork/EncryptedData/Master household Encrypted]
 list.files(file.path(project, "DataWork"), recursive = TRUE)
 #> [1] "Baseline/Baseline_main.R"                                              
 #> [2] "Baseline/Dofiles/BL_analysis_main.R"                                   
@@ -143,11 +143,11 @@ project2 <- file.path(tempdir(), "ProjectDEF")
 dir.create(project2)
 iefolder("new project", projectfolder = project2, language = "stata")
 #> Command ran successfully, a new DataWork folder was created at:
-#>   1) [/tmp/RtmpoTgB9g/ProjectDEF/DataWork]
+#>   1) [/tmp/Rtmpd21TcW/ProjectDEF/DataWork]
 iefolder("new round Baseline", projectfolder = project2)
 #> Command ran successfully, for the round [Baseline] the following folders and master do-file were created:
-#>   1) [/tmp/RtmpoTgB9g/ProjectDEF/DataWork/Baseline]
-#>   2) [/tmp/RtmpoTgB9g/ProjectDEF/DataWork/EncryptedData/Round Baseline Encrypted]
-#>   3) [/tmp/RtmpoTgB9g/ProjectDEF/DataWork/Baseline/Baseline_MasterDofile.do]
+#>   1) [/tmp/Rtmpd21TcW/ProjectDEF/DataWork/Baseline]
+#>   2) [/tmp/Rtmpd21TcW/ProjectDEF/DataWork/EncryptedData/Round Baseline Encrypted]
+#>   3) [/tmp/Rtmpd21TcW/ProjectDEF/DataWork/Baseline/Baseline_MasterDofile.do]
 unlink(c(project, project2), recursive = TRUE)
 ```

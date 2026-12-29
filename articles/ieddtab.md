@@ -132,7 +132,7 @@ ieddtab(d, c("income", "consumption", "has_phone"),
 | income      |   3677.45  |      312.52    |   3780.41  |      814.86*** |       502.34    |
 |             |   (203.36) |     (327.87)   |   (141.91) |     (240.15)   |      (397.55)   |
 |             |       234  |         468    |       348  |         696    |         1164    |
-| consumption |   2548.15  |       44.71    |   2565.97  |       99.77    |        55.06    |
+| consumption |   2548.15  |       44.71    |   2565.97  |       99.78    |        55.06    |
 |             |   (121.06) |     (170.81)   |    (83.84) |     (119.18)   |      (201.87)   |
 |             |       240  |         480    |       360  |         720    |         1200    |
 | has_phone   |      0.59  |        0.04    |      0.60  |        0.09**  |         0.05    |
@@ -141,9 +141,9 @@ ieddtab(d, c("income", "consumption", "has_phone"),
 +-------------------------------------------------------------------------------------------+
 ```
 
-**✘ Differs from Stata** — 93 values in r(ieddtabResults) compared;
-largest relative difference 1.1e-13; printed table differs; LaTeX file
-differs.
+**✔ Same result as Stata** — 93 values in r(ieddtabResults) compared;
+largest relative difference 1.1e-13; printed table identical line by
+line; LaTeX file identical line by line.
 
 ## Example 2: covariates, robust errors and standard deviations
 
@@ -267,7 +267,7 @@ ieddtab(d, c("consumption", "has_phone"),
 |                    |   Clusters |    Clusters    |   Clusters |    Clusters    |    Clusters     |
 | Variable           |    N       |     N          |    N       |     N          |     N           |
 |--------------------+------------+----------------+------------+----------------+-----------------|
-| Consumption (USD)  |   2548.15  |       44.71*** |   2565.97  |       99.77*** |        55.06*** |
+| Consumption (USD)  |   2548.15  |       44.71*** |   2565.97  |       99.78*** |        55.06*** |
 |                    |   (218.46) |       (9.33)   |   (132.95) |       (7.48)   |       (11.84)   |
 |                    |        24  |          24    |        36  |          36    |           60    |
 |                    |       240  |         480    |       360  |         720    |         1200    |
@@ -278,9 +278,9 @@ ieddtab(d, c("consumption", "has_phone"),
 +--------------------------------------------------------------------------------------------------+
 ```
 
-**✘ Differs from Stata** — 62 values in r(ieddtabResults) compared;
-largest relative difference 2.6e-12; printed table differs; LaTeX file
-differs.
+**✔ Same result as Stata** — 62 values in r(ieddtabResults) compared;
+largest relative difference 2.6e-12; printed table identical line by
+line; LaTeX file identical line by line.
 
 ## Example 4: missing cluster identifiers
 
@@ -794,15 +794,15 @@ ieddtab(d, c("income", "consumption"),
 | income      |   3677.45  |      312.52*   |   3780.41  |      814.86*** |       502.34**  |
 |             |        24  |          24    |        36  |          36    |           60    |
 |             |       234  |         468    |       348  |         696    |         1164    |
-| consumption |   2548.15  |       44.71*** |   2565.97  |       99.77*** |        55.06*** |
+| consumption |   2548.15  |       44.71*** |   2565.97  |       99.78*** |        55.06*** |
 |             |        24  |          24    |        36  |          36    |           60    |
 |             |       240  |         480    |       360  |         720    |         1200    |
 +-------------------------------------------------------------------------------------------+
 ```
 
-**✘ Differs from Stata** — 62 values in r(ieddtabResults) compared;
-largest relative difference 2.6e-12; printed table differs; LaTeX file
-differs.
+**✔ Same result as Stata** — 62 values in r(ieddtabResults) compared;
+largest relative difference 2.6e-12; printed table identical line by
+line; LaTeX file identical line by line.
 
 ## Example 9: no notes
 
@@ -851,14 +851,15 @@ ieddtab(d, "consumption",
 |             |   (SE)     |    (SE)        |   (SE)     |    (SE)        |    (SE)         |
 | Variable    |    N       |     N          |    N       |     N          |     N           |
 |-------------+------------+----------------+------------+----------------+-----------------|
-| consumption |   2548.15  |       44.71    |   2565.97  |       99.77    |        55.06    |
+| consumption |   2548.15  |       44.71    |   2565.97  |       99.78    |        55.06    |
 |             |   (121.06) |     (170.81)   |    (83.84) |     (119.18)   |      (201.87)   |
 |             |       240  |         480    |       360  |         720    |         1200    |
 +-------------------------------------------------------------------------------------------+
 ```
 
-**✘ Differs from Stata** — 31 values in r(ieddtabResults) compared;
-largest relative difference 1.1e-13; printed table differs.
+**✔ Same result as Stata** — 31 values in r(ieddtabResults) compared;
+largest relative difference 1.1e-13; printed table identical line by
+line.
 
 ## Example 10: row titles and number formats
 
