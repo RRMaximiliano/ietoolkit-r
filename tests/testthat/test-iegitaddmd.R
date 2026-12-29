@@ -50,7 +50,9 @@ igmd_events <- function(lines, root) {
                  ifelse(startsWith(lines, "DRY RUN!"), "dryrun",
                         ifelse(startsWith(lines, "SKIPPED:"), "skipped", NA)))
   path <- sub("^[^[]*\\[([^]]*)\\].*$", "\\1", lines)
-  path <- sub(root, "<root>", path, fixed = TRUE)
+  # Windows paths may use either separator
+  path <- sub(gsub("\\", "/", root, fixed = TRUE), "<root>",
+              gsub("\\", "/", path, fixed = TRUE), fixed = TRUE)
   sort(paste(type, path)[!is.na(type)], method = "radix")
 }
 
@@ -196,6 +198,7 @@ test_that("iegitaddmd works on a folder structure created by iefolder", {
   dirs <- list.dirs(proj)
   empty <- dirs[vapply(dirs, function(d) length(list.files(d, all.files = TRUE, no.. = TRUE)) == 1L &&
                          file.exists(file.path(d, "README.md")), TRUE)]
-  expect_setequal(dirname(files), empty)
+  sl <- function(x) gsub("\\", "/", x, fixed = TRUE)
+  expect_setequal(sl(dirname(files)), sl(empty))
   expect_gt(length(files), 15L)
 })

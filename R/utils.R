@@ -39,6 +39,7 @@ stata_format <- function(x, fmt = "%9.3f", missing = ".") {
 #' @noRd
 stata_f <- function(z, w, d, comma) {
   W <- max(w, 8L)
+  z <- snap_tie(z, d)
   if (comma) {
     s <- formatC(z, format = "f", digits = d, big.mark = ",")
     if (nchar(s) <= W) return(s)
@@ -47,6 +48,26 @@ stata_f <- function(z, w, d, comma) {
   need <- intlen + if (d > 0) 1L + d else 0L
   if (need <= W) return(formatC(z, format = "f", digits = d))
   formatC(z, format = "e", digits = if (d == 0L) W - 7L else min(d, W - 7L))
+}
+
+#' Resolve rounding ties that floating-point noise would decide
+#'
+#' A statistic whose exact value is a rounding tie at `d` decimals (for
+#' example a difference in means of data recorded to one decimal) comes out
+#' a few units in the last binary place above or below the tie, and which
+#' side depends on the platform's floating-point arithmetic. Values within
+#' that noise of a tie are rounded away from zero, as Stata displays them,
+#' so tables are the same on every platform.
+#' @noRd
+snap_tie <- function(z, d) {
+  if (!is.finite(z)) return(z)
+  y <- abs(z) * 10^d
+  if (y > 2^50) return(z)
+  lo <- floor(y)
+  if (abs(y - lo - 0.5) <= 64 * .Machine$double.eps * max(1, y)) {
+    return(sign(z) * (lo + 1) / 10^d)
+  }
+  z
 }
 
 #' One number in Stata's exponential format

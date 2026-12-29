@@ -76,16 +76,18 @@ test_that("iesave edge-case reports match Stata (dates, labels, types, missing)"
   }
 })
 
+slashes <- function(x) gsub("\\", "/", x, fixed = TRUE)
+
 test_that("iesave default report path, csv option and replace follow Stata", {
   td <- withr_tempdir()
   f <- file.path(td, "d.rds")
   res <- suppressMessages(iesave(sample_data(), f, idvars = "hhid", report = TRUE))
-  expect_identical(res$report_file, file.path(td, "d.md"))
+  expect_identical(slashes(res$report_file), slashes(file.path(td, "d.md")))
   expect_true(file.exists(file.path(td, "d.md")))
   # replace also applies to the default report
   res <- suppressMessages(iesave(sample_data(), f, idvars = "hhid", replace = TRUE,
                                  csv = TRUE))
-  expect_identical(res$report_file, file.path(td, "d.csv"))
+  expect_identical(slashes(res$report_file), slashes(file.path(td, "d.csv")))
   expect_identical(readLines(file.path(td, "d.csv"))[3], "Number of observations:,600")
   # Without replace, an existing report is an error even if the data file is new
   expect_error(suppressMessages(iesave(sample_data(), file.path(td, "d2.rds"),

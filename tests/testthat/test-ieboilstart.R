@@ -53,11 +53,11 @@ test_that("ieboilstart sets the random number generator of the requested version
   on.exit(suppressWarnings(do.call(RNGkind, as.list(old_kind))), add = TRUE)
   suppressWarnings(RNGkind("L'Ecuyer-CMRG", "Box-Muller", "Rounding"))
   res <- boil("4.1")
-  expect_identical(RNGkind(), c("Mersenne-Twister", "Inversion", "Rejection"))
+  expect_identical(RNGkind()[1:3], c("Mersenne-Twister", "Inversion", "Rejection"))
   set.seed(20261228)
   x <- sample(100, 5)
   res$restore()
-  expect_identical(RNGkind(), c("L'Ecuyer-CMRG", "Box-Muller", "Rounding"))
+  expect_identical(RNGkind()[1:3], c("L'Ecuyer-CMRG", "Box-Muller", "Rounding"))
   # The same draws as under R's default generator since R 3.6.0
   res <- boil("3.6.0")
   set.seed(20261228)
@@ -66,7 +66,7 @@ test_that("ieboilstart sets the random number generator of the requested version
   # eval(res$version) applies the setting again, as `r(version)' does in Stata
   res <- boil("4.1")
   suppressWarnings(RNGkind(sample.kind = "Rounding"))
-  eval(res$version)
+  suppressWarnings(eval(res$version))
   expect_identical(RNGkind()[3], "Rejection")
   res$restore()
 })

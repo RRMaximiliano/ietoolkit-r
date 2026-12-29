@@ -82,7 +82,8 @@ test_that("only the date and project folder lines are normalised", {
   expect_length(r_lines, length(s_lines))
   differ <- r_lines != s_lines
   expect_true(all(grepl("Last date modified|global projectfolder", r_lines[differ])))
-  expect_true(any(grepl(paste0("global projectfolder \"", proj, "\""), r_lines, fixed = TRUE)))
+  sl <- function(x) gsub("\\", "/", x, fixed = TRUE)
+  expect_true(any(grepl(paste0("global projectfolder \"", sl(proj), "\""), sl(r_lines), fixed = TRUE)))
 })
 
 test_that("calls that fail in Stata fail in R and change nothing", {
