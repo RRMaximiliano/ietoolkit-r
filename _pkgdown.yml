@@ -70,6 +70,7 @@ reference:
 - title: Analysis
   contents:
   - iebaltab
+  - as.data.frame.iebaltab
   - starts_with("ieddtab")
   - starts_with("iematch")
   - starts_with("iegraph")

@@ -123,3 +123,51 @@ test_that("iebaltab prints a readable table", {
   expect_true(any(grepl("Mean/\\(SE\\)", out)))
   expect_true(any(grepl("Treatment A", out)))
 })
+
+test_that("browse = TRUE returns the table Stata's browse option leaves in memory", {
+  tab <- suppressMessages(iebaltab(d, c("age", "female", "educ_years", "income"),
+                                   "treatment", control = 0, total = TRUE,
+                                   vce = "cluster village", feqtest = TRUE,
+                                   browse = TRUE))
+  s <- utils::read.csv(stata_ref("iebaltab_browse.csv"), colClasses = "character",
+                       na.strings = character(0), check.names = FALSE)
+  s_vars <- utils::read.csv(stata_ref("iebaltab_browse_vars.csv"), colClasses = "character")
+  expect_s3_class(tab, "data.frame")
+  expect_identical(names(tab), s_vars$name)
+  expect_true(all(vapply(tab, is.character, logical(1))))
+  # The last row is the note, which ends with the command as typed
+  r_m <- strip_user_input(as.matrix(tab))
+  s_m <- strip_user_input(as.matrix(s))
+  dimnames(r_m) <- dimnames(s_m) <- NULL
+  expect_identical(r_m, s_m)
+  expect_s3_class(attr(tab, "iebaltab"), "iebaltab")
+})
+
+test_that("as.data.frame() returns the statistics in wide and long shape", {
+  bt <- iebaltab(d, c("age", "female", "income"), "treatment", control = 0,
+                 total = TRUE, ftest = TRUE, rowvarlabels = TRUE)
+  w <- as.data.frame(bt)
+  expect_identical(w$variable, c("age", "female", "income"))
+  expect_identical(w$label, c("Respondent age (years)", "Respondent is female",
+                              "Monthly income (USD)"))
+  expect_identical(names(w), c("variable", "label", colnames(bt$rmat)))
+  expect_equal(unname(as.matrix(w[, -(1:2)])), unname(bt$rmat))
+
+  l <- as.data.frame(bt, shape = "long")
+  expect_identical(nrow(l), length(bt$rmat) + length(bt$fmat))
+  expect_named(l, c("variable", "label", "section", "group", "group_label",
+                    "stat", "value", "missing"))
+  # Every value can be found again in the result matrices
+  pick <- function(v, s, g) l$value[l$variable %in% v & l$stat == s & l$group %in% g]
+  expect_equal(pick("income", "p", "1_0"), unname(bt$rmat["income", "p_1_0"]))
+  expect_equal(pick("age", "mean", "t"), unname(bt$rmat["age", "mean_t"]))
+  expect_identical(unique(l$group_label[l$group %in% "1_0"]), "Treatment A - Control")
+  expect_identical(unique(l$group_label[l$group %in% "t"]), "Total")
+  f <- l[l$section == "ftest", ]
+  expect_equal(f$value[f$stat == "f" & f$group == "2_0"], unname(bt$fmat[1, "ff_2_0"]))
+  expect_true(all(is.na(f$variable)))
+  # Missing statistics keep Stata's code
+  expect_true(all(l$missing[l$stat == "cl" & l$section != "feq"] == ".c"))
+  expect_true(all(l$missing[l$section == "feq"] == ".f"))
+  expect_true(all(is.na(l$value[l$missing != ""])))
+})

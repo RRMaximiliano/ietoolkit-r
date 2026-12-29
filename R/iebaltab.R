@@ -80,6 +80,13 @@
 #'   `texdocument = TRUE`).
 #' @param texdocument Write a stand-alone LaTeX document.
 #' @param texcolwidth Width of the first LaTeX column, such as `"5cm"`.
+#' @param browse Return the table as a data frame instead of an `iebaltab`
+#'   object, the counterpart of Stata's `browse` option, which replaces the
+#'   data in memory with the table. The data frame has one character
+#'   column per table column, named `v1`, `v2`, ... as in Stata, and the
+#'   full `iebaltab` object is kept in its `"iebaltab"` attribute. Files
+#'   requested with `savecsv` and the other export arguments are still
+#'   written.
 #' @param subset Optional logical expression evaluated in `data`, the
 #'   equivalent of Stata's `if`.
 #' @param reps,seed Replications and seed for `vce = "bootstrap"`.
@@ -88,7 +95,10 @@
 #'   `rmat` and `fmat` (named exactly as Stata's `r(iebtab_rmat)` and
 #'   `r(iebtab_fmat)`), the missing-value codes `rmat_codes` and
 #'   `fmat_codes`, the exported `table` as a character matrix, and the
-#'   `note`. The object prints as a formatted table.
+#'   `note`. The object prints as a formatted table, and
+#'   [as.data.frame()][as.data.frame.iebaltab] converts the statistics to a
+#'   data frame. With `browse = TRUE`, the formatted table as a data frame.
+#' @seealso [as.data.frame.iebaltab()] for the statistics as a data frame.
 #' @export
 #' @examples
 #' bt <- iebaltab(ie_sample, c("age", "female", "educ_years", "income"),
@@ -96,6 +106,16 @@
 #'                vce = "cluster", cluster = "village", feqtest = TRUE)
 #' bt
 #' bt$rmat["income", "p_1_0"]
+#'
+#' # The statistics as a data frame, one row per balance variable ...
+#' head(as.data.frame(bt)[, c("variable", "mean_0", "mean_1", "diff_1_0", "p_1_0")])
+#' # ... or one row per statistic
+#' head(as.data.frame(bt, shape = "long"))
+#'
+#' # The formatted table as a data frame, as Stata's browse option shows it
+#' tab <- iebaltab(ie_sample, c("age", "female"), groupvar = "treatment",
+#'                 control = 0, browse = TRUE)
+#' tab
 iebaltab <- function(data, balancevars, groupvar, control = NULL, order = NULL,
                      total = FALSE, onerow = FALSE, vce = NULL, cluster = NULL,
                      fixedeffect = NULL, covariates = NULL, ftest = FALSE,
@@ -107,8 +127,8 @@ iebaltab <- function(data, balancevars, groupvar, control = NULL, order = NULL,
                      addnote = NULL, savexlsx = NULL, savecsv = NULL,
                      savetex = NULL, texnotefile = NULL, replace = FALSE,
                      texnotewidth = NULL, texcaption = NULL, texlabel = NULL,
-                     texdocument = FALSE, texcolwidth = NULL, subset = NULL,
-                     reps = 50L, seed = NULL) {
+                     texdocument = FALSE, texcolwidth = NULL, browse = FALSE,
+                     subset = NULL, reps = 50L, seed = NULL) {
 
   call <- match.call()
   stopifnot(is.data.frame(data))
@@ -539,9 +559,129 @@ iebaltab <- function(data, balancevars, groupvar, control = NULL, order = NULL,
     message("Balance table saved in LaTeX format to: ", savetex)
   }
 
-  structure(list(rmat = rmat, fmat = fmat, rmat_codes = rcodes, fmat_codes = fcodes,
-                 table = tab, note = note, tex = tex$table, call = call),
-            class = "iebaltab")
+  res <- structure(list(rmat = rmat, fmat = fmat, rmat_codes = rcodes,
+                        fmat_codes = fcodes, table = tab, note = note,
+                        tex = tex$table, row_labels = row_labels,
+                        groups = stats::setNames(col_labels, cs(order_codes)),
+                        total_label = tot_lbl,
+                        call = call),
+                   class = "iebaltab")
+  if (browse) return(baltab_browse(res))
+  res
+}
+
+#' The exported table as a data frame of strings, as Stata's browse shows it
+#' @noRd
+baltab_browse <- function(x) {
+  tab <- x$table
+  out <- as.data.frame(tab, stringsAsFactors = FALSE)
+  names(out) <- paste0("v", seq_len(ncol(tab)))
+  rownames(out) <- NULL
+  attr(out, "iebaltab") <- x
+  out
+}
+
+#' Convert iebaltab results to a data frame
+#'
+#' Returns the statistics that [iebaltab()] estimated, unrounded, as a data
+#' frame. For the formatted table as it is exported, use
+#' `iebaltab(..., browse = TRUE)` instead.
+#'
+#' @param x An object returned by [iebaltab()].
+#' @param row.names,optional Not used; part of the generic.
+#' @param shape `"wide"` (default) returns one row per balance variable with
+#'   one numeric column per statistic, named as the columns of Stata's
+#'   `r(iebtab_rmat)` (for example `mean_0`, `se_0`, `diff_1_0`, `p_1_0`,
+#'   `feqf`). `"long"` returns one row per statistic, which is convenient
+#'   for filtering and plotting, and also includes the F-tests across all
+#'   balance variables (Stata's `r(iebtab_fmat)`).
+#' @param ... Not used.
+#'
+#' @return A data frame.
+#'
+#'   In the wide shape, the columns `variable` and `label` (the row title
+#'   used in the table) are followed by every statistic. Statistics that
+#'   were not computed are `NA`; the reason is in `x$rmat_codes`.
+#'
+#'   In the long shape, the columns are `variable`, `label`, `section`
+#'   (`"desc"` for group descriptive statistics, `"pair"` for pairwise
+#'   tests, `"feq"` for the F-test across groups and `"ftest"` for the F-test
+#'   across balance variables), `group` (the group code, `"t"` for the total
+#'   column, or the test pair such as `"1_0"`), `group_label` (the column
+#'   title, or `"(1)-(2)"`-style pair titles for pairs), `stat` (for example
+#'   `"mean"`, `"se"`, `"diff"`, `"p"`, `"f"`), `value`, and `missing`, the
+#'   Stata extended missing code explaining an `NA` value (`".c"`, `".n"`,
+#'   ... ; empty when the value is present). Rows for the F-test across
+#'   balance variables have `variable` and `label` set to `NA`.
+#' @export
+#' @examples
+#' bt <- iebaltab(ie_sample, c("age", "female", "income"),
+#'                groupvar = "treatment", control = 0, ftest = TRUE)
+#' as.data.frame(bt)
+#' long <- as.data.frame(bt, shape = "long")
+#' long[long$stat == "p", ]
+as.data.frame.iebaltab <- function(x, row.names = NULL, optional = FALSE, ...,
+                                   shape = c("wide", "long")) {
+  shape <- match.arg(shape)
+  vars <- rownames(x$rmat)
+  labels <- x$row_labels %||% stats::setNames(vars, vars)
+  if (shape == "wide") {
+    out <- data.frame(variable = vars, label = unname(labels[vars]),
+                      stringsAsFactors = FALSE)
+    out <- cbind(out, as.data.frame(x$rmat, stringsAsFactors = FALSE))
+    rownames(out) <- NULL
+    return(out)
+  }
+
+  groups <- x$groups %||% character(0)
+  pair_title <- function(pr) {
+    cds <- strsplit(pr, "_", fixed = TRUE)[[1]]
+    paste0(groups[cds[1]], " - ", groups[cds[2]])
+  }
+  parse_col <- function(cn) {
+    if (startsWith(cn, "feq")) {
+      return(c(section = "feq", group = NA_character_, stat = sub("^feq", "", cn)))
+    }
+    stat <- sub("_.*$", "", cn)
+    grp <- sub("^[^_]+_", "", cn)
+    section <- if (grepl("_", grp, fixed = TRUE)) "pair" else "desc"
+    c(section = section, group = grp, stat = stat)
+  }
+  parts <- t(vapply(colnames(x$rmat), parse_col, character(3)))
+  nv <- length(vars)
+  nc <- ncol(x$rmat)
+  long <- data.frame(
+    variable = rep(vars, times = nc),
+    label = rep(unname(labels[vars]), times = nc),
+    section = rep(parts[, "section"], each = nv),
+    group = rep(parts[, "group"], each = nv),
+    stat = rep(parts[, "stat"], each = nv),
+    value = as.vector(x$rmat),
+    missing = as.vector(x$rmat_codes),
+    stringsAsFactors = FALSE
+  )
+  if (ncol(x$fmat)) {
+    fc <- colnames(x$fmat)
+    fstat <- sub("^f", "", sub("_.*$", "", fc))
+    long <- rbind(long, data.frame(
+      variable = NA_character_, label = NA_character_, section = "ftest",
+      group = sub("^[^_]+_", "", fc), stat = fstat,
+      value = as.vector(x$fmat), missing = as.vector(x$fmat_codes),
+      stringsAsFactors = FALSE))
+  }
+  long$group_label <- NA_character_
+  is_desc <- long$section == "desc"
+  long$group_label[is_desc] <- ifelse(long$group[is_desc] == "t", x$total_label %||% "Total",
+                                      unname(groups[long$group[is_desc]]))
+  is_pair <- long$section %in% c("pair", "ftest")
+  long$group_label[is_pair] <- vapply(long$group[is_pair], pair_title, character(1))
+  long <- long[, c("variable", "label", "section", "group", "group_label",
+                   "stat", "value", "missing")]
+  # One block per balance variable in table order, then the F-tests
+  long <- long[order(match(long$variable, vars, nomatch = nv + 1L),
+                     seq_len(nrow(long))), ]
+  rownames(long) <- NULL
+  long
 }
 
 #' @export

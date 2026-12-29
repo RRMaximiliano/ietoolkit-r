@@ -231,6 +231,49 @@ The LaTeX files that Stata and R write are identical apart from the comment
 lines at the top, which name the program that wrote them. The test suite
 compares the LaTeX output of every example above.
 
+## The table as a data frame
+
+Stata's `browse` option replaces the data in memory with the table, as
+string variables `v1`, `v2`, and so on. `browse = TRUE` returns the same
+table as a data frame of strings with the same column names.
+
+```{r}
+tab <- suppressMessages(iebaltab(ie_sample, c("age", "female", "educ_years", "income"),
+                                 groupvar = "treatment", control = 0, total = TRUE,
+                                 vce = "cluster village", feqtest = TRUE, browse = TRUE))
+s_tab <- utils::read.csv(ref_file("iebaltab_browse.csv"), colClasses = "character",
+                         na.strings = character(0), check.names = FALSE)
+strip <- function(m) sub("Full user input as written by user: \\[.*$", "", m)
+r_m <- strip(as.matrix(tab)); s_m <- strip(as.matrix(s_tab))
+dimnames(r_m) <- dimnames(s_m) <- NULL
+same <- identical(names(tab), names(s_tab)) && identical(r_m, s_m)
+show <- function(df) table_html(rbind(names(df), as.matrix(df)), header_rows = 4L)
+emit(sbs('iebaltab age female educ_years income, ///
+  groupvar(treatment) control(0) total ///
+  vce(cluster village) feqtest browse
+browse',
+         'tab <- iebaltab(ie_sample,
+  c("age", "female", "educ_years", "income"),
+  groupvar = "treatment", control = 0, total = TRUE,
+  vce = "cluster village", feqtest = TRUE,
+  browse = TRUE)
+View(tab)', show(s_tab), show(tab)),
+     check_html(same, paste0("variable names and all ", length(r_m),
+                             " cells identical, apart from the echo of the command in the note.")))
+```
+
+For further analysis, `as.data.frame()` returns the unrounded statistics:
+one row per balance variable with one column per statistic in the default
+wide shape, or one row per statistic with `shape = "long"`.
+
+```{r, echo = TRUE}
+bt <- iebaltab(ie_sample, c("age", "female", "income"),
+               groupvar = "treatment", control = 0, ftest = TRUE)
+as.data.frame(bt)[, c("variable", "mean_0", "mean_1", "diff_1_0", "p_1_0")]
+long <- as.data.frame(bt, shape = "long")
+long[long$stat == "p" & long$section == "pair", ]
+```
+
 ## Result matrices
 
 Every statistic is also returned in matrices named as in Stata. The p-value

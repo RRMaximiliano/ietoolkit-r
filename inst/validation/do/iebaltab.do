@@ -82,3 +82,15 @@ ie_mat2csv r(iebtab_fmat) "${ref}/iebaltab_ifdoc_fmat.csv"
 ie_load sample
 iebaltab age female income, groupvar(treatment) control(0) total nonote ///
   savexlsx("${ref}/iebaltab_excel.xlsx") replace
+
+* 16. browse: the table replaces the data in memory (all string variables v1, v2, ...)
+ie_load sample
+iebaltab age female educ_years income, groupvar(treatment) control(0) total ///
+  vce(cluster village) feqtest browse
+describe, replace clear
+keep name type
+export delimited using "${ref}/iebaltab_browse_vars.csv", replace quote
+ie_load sample
+iebaltab age female educ_years income, groupvar(treatment) control(0) total ///
+  vce(cluster village) feqtest browse
+export delimited using "${ref}/iebaltab_browse.csv", replace quote

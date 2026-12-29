@@ -41,6 +41,7 @@ iebaltab(
   texlabel = NULL,
   texdocument = FALSE,
   texcolwidth = NULL,
+  browse = FALSE,
   subset = NULL,
   reps = 50L,
   seed = NULL
@@ -132,6 +133,14 @@ titles.}
 
 \item{texcolwidth}{Width of the first LaTeX column, such as \code{"5cm"}.}
 
+\item{browse}{Return the table as a data frame instead of an \code{iebaltab}
+object, the counterpart of Stata's \code{browse} option, which replaces the
+data in memory with the table. The data frame has one character
+column per table column, named \code{v1}, \code{v2}, ... as in Stata, and the
+full \code{iebaltab} object is kept in its \code{"iebaltab"} attribute. Files
+requested with \code{savecsv} and the other export arguments are still
+written.}
+
 \item{subset}{Optional logical expression evaluated in \code{data}, the
 equivalent of Stata's \code{if}.}
 
@@ -142,7 +151,9 @@ An object of class \code{iebaltab}: a list with the result matrices
 \code{rmat} and \code{fmat} (named exactly as Stata's \code{r(iebtab_rmat)} and
 \code{r(iebtab_fmat)}), the missing-value codes \code{rmat_codes} and
 \code{fmat_codes}, the exported \code{table} as a character matrix, and the
-\code{note}. The object prints as a formatted table.
+\code{note}. The object prints as a formatted table, and
+\link[=as.data.frame.iebaltab]{as.data.frame()} converts the statistics to a
+data frame. With \code{browse = TRUE}, the formatted table as a data frame.
 }
 \description{
 \code{iebaltab()} is the R port of the Stata command \code{iebaltab}. It tests for
@@ -183,4 +194,17 @@ bt <- iebaltab(ie_sample, c("age", "female", "educ_years", "income"),
                vce = "cluster", cluster = "village", feqtest = TRUE)
 bt
 bt$rmat["income", "p_1_0"]
+
+# The statistics as a data frame, one row per balance variable ...
+head(as.data.frame(bt)[, c("variable", "mean_0", "mean_1", "diff_1_0", "p_1_0")])
+# ... or one row per statistic
+head(as.data.frame(bt, shape = "long"))
+
+# The formatted table as a data frame, as Stata's browse option shows it
+tab <- iebaltab(ie_sample, c("age", "female"), groupvar = "treatment",
+                control = 0, browse = TRUE)
+tab
+}
+\seealso{
+\code{\link[=as.data.frame.iebaltab]{as.data.frame.iebaltab()}} for the statistics as a data frame.
 }

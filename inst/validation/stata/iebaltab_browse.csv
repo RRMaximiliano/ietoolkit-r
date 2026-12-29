@@ -1,0 +1,13 @@
+v1,v2,v3,v4,v5,v6,v7,v8,v9,v10,v11,v12,v13,v14,v15
+"",""," (1) ",""," (2) ",""," (3) ",""," (4) ","","F-test for balance","","(3)-(2)","","(4)-(2)"
+"","","Total","","Control","","Treatment A","","Treatment B","","across all groups","","Pairwise t-test","","Pairwise t-test"
+"Variable","N/Clusters","Mean/(SE)","N/Clusters","Mean/(SE)","N/Clusters","Mean/(SE)","N/Clusters","Mean/(SE)","N/Clusters","F-stat/P-value","N/Clusters","Mean difference","N/Clusters","Mean difference"
+"age","588","40.488","236","41.216","178","40.028","174","39.971","588","0.713","414","-1.188","410","-1.245"
+"","60","(0.515)","24","(0.780)","18","(0.853)","18","(1.083)","60","0.494","42","","42",""
+"female","600","0.445","240","0.429","180","0.483","180","0.428","600","0.600","420","0.054","420","-0.001"
+"","60","(0.022)","24","(0.035)","18","(0.044)","18","(0.039)","60","0.552","42","","42",""
+"educ_years","600","7.173","240","7.033","180","7.328","180","7.206","600","0.183","420","0.294","420","0.172"
+"","60","(0.192)","24","(0.331)","18","(0.381)","18","(0.286)","60","0.833","42","","42",""
+"income","582","3739.015","234","3677.446","177","3802.506","171","3757.547","582","0.036","411","125.059","405","80.101"
+"","60","(193.738)","24","(360.410)","18","(311.603)","18","(317.726)","60","0.965","42","","42",""
+"If the table includes missing values (.n, .o, .v etc.) see the Missing values section in the help file for the Stata command iebaltab for definitions of these values. Significance: ***=.01, **=.05, *=.1. Errors are clustered at variable: [village]. Full user input as written by user: [iebaltab age female educ_years income, groupvar(treatment) control(0) total vce(cluster village) feqtest browse] ","","","","","","","","","","","","","",""
