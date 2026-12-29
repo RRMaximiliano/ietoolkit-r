@@ -1,0 +1,19 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  articles/iebaltab: iebaltab.html
+  articles/ieboilstart: ieboilstart.html
+  articles/ieddtab: ieddtab.html
+  articles/iedropone: iedropone.html
+  articles/iefolder: iefolder.html
+  articles/iegitaddmd: iegitaddmd.html
+  articles/iegraph: iegraph.html
+  articles/iekdensity: iekdensity.html
+  articles/iematch: iematch.html
+  articles/iesave: iesave.html
+  articles/validation: validation.html
+last_built: 2026-12-29T02:20Z
+urls:
+  reference: https://rrmaximiliano.github.io/ietoolkit-r/reference
+  article: https://rrmaximiliano.github.io/ietoolkit-r/articles
