@@ -17,7 +17,7 @@ Useful links:
 
 - <https://github.com/RRMaximiliano/ietoolkit-r>
 
-- <https://rrmaximiliano.github.io/ietoolkit-r/>
+- <https://www.rrmaximiliano.com/ietoolkit-r/>
 
 - Report bugs at <https://github.com/RRMaximiliano/ietoolkit-r/issues>
 

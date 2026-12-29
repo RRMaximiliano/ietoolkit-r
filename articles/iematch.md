@@ -1,6 +1,6 @@
 # iematch: matching on one continuous variable
 
-[`iematch()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iematch.md)
+[`iematch()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iematch.md)
 matches base observations (value 1 in a group dummy) to target
 observations (value 0) that are nearest in one continuous variable, such
 as a propensity score. It reproduces the Stata command `iematch`
@@ -25,7 +25,7 @@ controls.
 The R arguments keep the Stata option names. Flags are logical arguments
 in R (`m1 = TRUE`), and `if` becomes `subset`. Stata adds the new
 variables to the data in memory;
-[`iematch()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iematch.md)
+[`iematch()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iematch.md)
 returns the data frame with the same new variables at the end.
 
 | Stata | R |
@@ -43,7 +43,7 @@ observation with an extended missing value that gives the reason: `.d`
 no match within `maxdiff()`, `.t` no more eligible target observations,
 `.i` excluded by `if`, `.g` missing group dummy and `.m` missing match
 variable. R has a single missing value, so
-[`iematch()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iematch.md)
+[`iematch()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iematch.md)
 stores these codes as tagged missing values in the format of the haven
 package: they are `NA` in R,
 [`haven::na_tag()`](https://haven.tidyverse.org/reference/tagged_na.html)
@@ -521,7 +521,7 @@ match difference 0.0e+00.
 
 Without `idvar()`, Stata generates `_ID` as the row number within the
 sample and uses it as the match ID; it does not keep `_ID` in the data.
-[`iematch()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iematch.md)
+[`iematch()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iematch.md)
 does the same.
 
 Stata
@@ -580,7 +580,7 @@ change the result. The second call uses a small dataset in which several
 base observations are exactly as far from a lower as from a higher
 target observation. In that case Stata prefers the higher value, and so
 does
-[`iematch()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iematch.md).
+[`iematch()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iematch.md).
 
 Stata
 
@@ -793,7 +793,7 @@ have the same income and exchange their partners in this run.
 Stata stores the differences it compares in the default storage type,
 which is `float` unless the user has run `set type double`. With
 `type = "float"`,
-[`iematch()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iematch.md)
+[`iematch()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iematch.md)
 rounds the same values to single precision at the same steps, so the
 differences and the matches equal those of a Stata session with the
 factory settings. The other examples on this page correspond to
@@ -906,7 +906,7 @@ difference in the match difference 0.0e+00.
 Under `float` storage, two different values of the match variable can
 round to the same number. Stata then orders them with its random draw,
 and for some draws its one-to-one loop never ends.
-[`iematch()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iematch.md)
+[`iematch()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iematch.md)
 stops with an error when a round matches no observation, which is the
 condition under which Stata loops forever.
 
@@ -917,7 +917,7 @@ than from its documentation. With `maxmatch()` and no base observations,
 every target observation is coded as matched. With `m1` and no target
 observations, every base observation is coded as matched with a missing
 match ID.
-[`iematch()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iematch.md)
+[`iematch()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iematch.md)
 keeps both results.
 
 Stata

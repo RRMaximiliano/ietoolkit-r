@@ -1,6 +1,6 @@
 # iedropone: drop observations with a check on how many
 
-[`iedropone()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iedropone.md)
+[`iedropone()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iedropone.md)
 drops the observations that satisfy a condition, but only after checking
 that the number of observations that satisfy it is exactly the number
 expected (one by default). If more or fewer observations match, it stops
@@ -181,7 +181,7 @@ Stata treats a missing number as larger than every number, so the
 condition `age > 75` is true for the 12 households with a missing age as
 well as for the one household older than 75. In R, `age > 75` is `NA`
 for a missing age, and
-[`iedropone()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iedropone.md)
+[`iedropone()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iedropone.md)
 does not drop rows where the condition is `NA`, as
 [`subset()`](https://rdrr.io/r/base/subset.html) does not. To select the
 same households as Stata, the R condition must include the missing
@@ -221,7 +221,7 @@ The table below includes this case.
 
 ## Errors
 
-[`iedropone()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iedropone.md)
+[`iedropone()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iedropone.md)
 stops with an error in the same cases as Stata, and drops nothing. The R
 error carries Stata’s return code in its field `rc`, which the table
 compares. Stata kept all 600 observations after every error.

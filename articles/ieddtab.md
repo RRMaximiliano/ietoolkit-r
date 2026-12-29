@@ -1,6 +1,6 @@
 # ieddtab: difference-in-differences tables
 
-[`ieddtab()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ieddtab.md)
+[`ieddtab()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieddtab.md)
 estimates a difference-in-differences regression for each outcome
 variable and reports it in one table row together with its components:
 the baseline means of the control and treatment groups, the first
@@ -17,7 +17,7 @@ outcome, covariate, weight or cluster identifier is excluded from the
 baseline means and the first differences as well. The baseline means use
 clustered errors when `vce` asks for them, but never robust errors. This
 is how the Stata command works, and
-[`ieddtab()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ieddtab.md)
+[`ieddtab()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieddtab.md)
 does the same.
 
 Each example below shows the Stata call on the left and the equivalent R
@@ -484,7 +484,7 @@ With frequency weights the numbers of observations are sums of weights.
 With importance weights, Stata’s `mean` reports the sum of the weights
 without rounding as the number of observations of a group mean, and the
 table shows it rounded to an integer;
-[`ieddtab()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ieddtab.md)
+[`ieddtab()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieddtab.md)
 stores the same values.
 
 Stata
@@ -745,7 +745,7 @@ N & 160 & 320 & 240 & 480 & 800 \\
 With `errortype = "errhide"` and without `onerow`, Stata declares six
 columns in the LaTeX `tabular` environment but writes eleven cells per
 row, so the file does not compile as intended.
-[`ieddtab()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ieddtab.md)
+[`ieddtab()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieddtab.md)
 writes the same file.
 
 Stata
@@ -810,7 +810,7 @@ The Stata command stops with the error `option note() required` when
 `nonotes` is combined with `savetex()` and no `addnotes()`, because it
 passes an empty note to an option of its LaTeX writer that must not be
 empty.
-[`ieddtab()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ieddtab.md)
+[`ieddtab()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieddtab.md)
 stops with an error in the same case. Without `savetex` the table is
 shown without a note.
 
@@ -869,7 +869,7 @@ the titles in one string separated by `@@` and splits it again when it
 writes the table. An empty title puts the split out of step, so that the
 following rows get wrong titles: in the table below both `cons_k` and
 `has_phone` are titled `@`.
-[`ieddtab()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ieddtab.md)
+[`ieddtab()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieddtab.md)
 reproduces this. Giving every row a title with `rowlabtext` avoids it.
 
 Stata

@@ -2,11 +2,11 @@
 
 Git does not track empty folders, or folders that contain only ignored
 files. A folder structure created with
-[`iefolder()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iefolder.md)
+[`iefolder()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iefolder.md)
 is therefore not shared through GitHub until each folder has some
 content, and a collaborator who clones the repository will be missing
 the folders that the scripts expect.
-[`iegitaddmd()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iegitaddmd.md)
+[`iegitaddmd()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iegitaddmd.md)
 solves this by creating a placeholder file, by default a `README.md`
 that explains its purpose, in every empty subfolder. It reproduces the
 Stata command `iegitaddmd` (ietoolkit 7.5), and the default placeholder

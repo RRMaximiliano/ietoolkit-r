@@ -5,7 +5,7 @@ prints and returns the version of this R package together with the
 version of the Stata package `ietoolkit` that the R functions port. The
 lists of Stata versions and `.dta` versions that the Stata commands
 accept are returned as well, because
-[`iesave()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iesave.md)
+[`iesave()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iesave.md)
 uses them to validate its `version` argument.
 
 ## Usage

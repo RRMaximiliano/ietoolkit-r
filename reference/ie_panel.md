@@ -1,7 +1,7 @@
 # Synthetic two-round panel from a cluster-randomised trial
 
 The households in
-[ie_sample](https://rrmaximiliano.github.io/ietoolkit-r/reference/ie_sample.md)
+[ie_sample](https://www.rrmaximiliano.com/ietoolkit-r/reference/ie_sample.md)
 observed at baseline (`round = 0`) and endline (`round = 1`), with a
 positive treatment effect at endline. The identical CSV file is at
 `system.file("extdata", "ie_panel.csv", package = "ietoolkit")`.

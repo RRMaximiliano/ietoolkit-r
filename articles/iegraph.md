@@ -1,6 +1,6 @@
 # iegraph: graphs of treatment effects
 
-[`iegraph()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iegraph.md)
+[`iegraph()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iegraph.md)
 draws a bar graph of treatment effects from a regression of an outcome
 on treatment dummies. The first bar is the mean of the outcome in the
 control group, and each other bar is the control mean plus the
@@ -21,7 +21,7 @@ files, `inst/extdata/ie_sample.csv` and `inst/extdata/ie_panel.csv`.
 ## Argument names
 
 Stata’s `iegraph` reads the last estimation results, while
-[`iegraph()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iegraph.md)
+[`iegraph()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iegraph.md)
 takes the fitted model as its first argument. The treatment dummies are
 named by their coefficient names. Robust and clustered standard errors
 are requested with `vcov`; a variance matrix computed in some other way

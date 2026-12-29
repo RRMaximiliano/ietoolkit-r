@@ -1,6 +1,6 @@
 # iekdensity: kernel densities by treatment arm
 
-[`iekdensity()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iekdensity.md)
+[`iekdensity()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iekdensity.md)
 draws the kernel density of an outcome for each treatment arm in one
 graph. It can add a vertical line at a statistic of each arm, such as
 the mean or the median, and a note with the treatment effect estimated
@@ -21,7 +21,7 @@ treatment effects. Both languages read the same file,
 ## How the densities are computed
 
 `iekdensity` draws each arm with Stata’s `twoway kdensity`, and
-[`iekdensity()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iekdensity.md)
+[`iekdensity()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iekdensity.md)
 computes the same estimate. The density is evaluated at 300 equally
 spaced points from the smallest to the largest value of the outcome in
 the arm. The default kernel is Stata’s Epanechnikov kernel,
@@ -253,7 +253,7 @@ pixel-identical.
 
 ## Returned values
 
-[`iekdensity()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iekdensity.md)
+[`iekdensity()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iekdensity.md)
 returns the numbers behind the graph: the densities, the bandwidths, the
 statistic of each arm and the treatment effects.
 

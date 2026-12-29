@@ -3,7 +3,7 @@
 `iegitaddmd()` is the R port of the Stata command `iegitaddmd`. Git does
 not track empty folders, or folders that only contain ignored files, so
 a folder structure created with
-[`iefolder()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iefolder.md)
+[`iefolder()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iefolder.md)
 is not shared through GitHub until each folder has content.
 `iegitaddmd()` creates a placeholder file (by default a `README.md` that
 explains its purpose) in every empty subfolder of `folder`. The default
@@ -114,11 +114,11 @@ repo <- file.path(tempdir(), "my_repository")
 dir.create(file.path(repo, "data", "raw"), recursive = TRUE)
 dir.create(file.path(repo, "output"))
 iegitaddmd(repo, dryrun = TRUE)
-#> DRY RUN! Without `dryrun = TRUE` the file [/tmp/Rtmpd21TcW/my_repository/data/raw/README.md] would have been created.
-#> DRY RUN! Without `dryrun = TRUE` the file [/tmp/Rtmpd21TcW/my_repository/output/README.md] would have been created.
+#> DRY RUN! Without `dryrun = TRUE` the file [/tmp/RtmpMWa3hu/my_repository/data/raw/README.md] would have been created.
+#> DRY RUN! Without `dryrun = TRUE` the file [/tmp/RtmpMWa3hu/my_repository/output/README.md] would have been created.
 iegitaddmd(repo, automatic = TRUE)
-#> File [/tmp/Rtmpd21TcW/my_repository/data/raw/README.md] created.
-#> File [/tmp/Rtmpd21TcW/my_repository/output/README.md] created.
+#> File [/tmp/RtmpMWa3hu/my_repository/data/raw/README.md] created.
+#> File [/tmp/RtmpMWa3hu/my_repository/output/README.md] created.
 list.files(repo, recursive = TRUE)
 #> [1] "data/raw/README.md" "output/README.md"  
 unlink(repo, recursive = TRUE)

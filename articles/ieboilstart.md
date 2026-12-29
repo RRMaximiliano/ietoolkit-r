@@ -6,7 +6,7 @@ results on different computers or in future versions of Stata: it sets
 the Stata version that commands run as, harmonises memory and other
 settings, and can restrict the user-written commands to those in the
 project’s own ado-folder.
-[`ieboilstart()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ieboilstart.md)
+[`ieboilstart()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieboilstart.md)
 follows the same purpose in R. Many Stata settings have no counterpart
 in R, and R has no command that makes it behave as an older version, so
 this page describes how each setting is translated and compares with
@@ -24,7 +24,7 @@ R cannot run as an older version. What it can do, and what matters most
 for reproducible randomisation, is use the random number generator of an
 older version: `RNGversion("4.1")` sets the generator, the normal
 generator and the sampling method that R 4.1 used.
-[`ieboilstart()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ieboilstart.md)
+[`ieboilstart()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieboilstart.md)
 does three things with `versionnumber`:
 
 1.  It checks that `versionnumber` is a valid R version between 3.6.0
@@ -39,7 +39,7 @@ does three things with `versionnumber`:
     Stata.
 3.  It prints a reminder to call
     [`set.seed()`](https://rdrr.io/r/base/Random.html) after
-    [`ieboilstart()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ieboilstart.md),
+    [`ieboilstart()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieboilstart.md),
     because setting the generator re-initialises the random number
     stream.
 
@@ -76,7 +76,7 @@ version.
 ## Settings
 
 The table lists every setting Stata’s `ieboilstart` applies and what
-[`ieboilstart()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ieboilstart.md)
+[`ieboilstart()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieboilstart.md)
 does in R.
 
 | Stata setting | R counterpart | Reason |
@@ -94,7 +94,7 @@ does in R.
 | `, permanently` (default) and `nopermanently` | not applied | Settings last for the session only. The R counterpart of a permanent setting is the user’s `.Rprofile`, which a package should not edit. |
 | `quietly`, `veryquietly` | `quietly = TRUE`, `veryquietly = TRUE` | The same output control. |
 
-[`ieboilstart()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ieboilstart.md)
+[`ieboilstart()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieboilstart.md)
 also sets options that a user’s `.Rprofile` can change and that change
 results or output files. It sets them to R’s defaults: `contrasts` and
 `na.action` change regression estimates through the coding of factors
@@ -133,7 +133,7 @@ res$restore()
 
 ## Errors
 
-[`ieboilstart()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ieboilstart.md)
+[`ieboilstart()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ieboilstart.md)
 stops with an error where Stata’s `ieboilstart` does, for the options
 that have an R counterpart. The R error carries Stata’s return code in
 its field `rc`. Stata’s version list is a fixed list of Stata versions;
@@ -159,11 +159,11 @@ deprecated `setmem()`); R rejects these arguments as unused.
 
 ## ietoolkit
 
-[`ietoolkit()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/ietoolkit.md)
+[`ietoolkit()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/ietoolkit.md)
 prints and returns the version of this R package and the version of the
 Stata package it ports. It also returns the lists of Stata versions and
 `.dta` versions that the Stata commands accept, which
-[`iesave()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iesave.md)
+[`iesave()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iesave.md)
 uses to validate its argument `version`.
 
 Stata

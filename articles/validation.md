@@ -26,16 +26,16 @@ the repository. Steps 2 and 3 need only R.
 
 | Command | Tests | Expectations | Failed | Errors | Skipped | Status |
 |:---|---:|---:|---:|---:|---:|:---|
-| [`iebaltab`](https://rrmaximiliano.github.io/ietoolkit-r/articles/iebaltab.md) | 17 | 119 | 0 | 0 | 0 | ✔ pass |
-| [`ieboilstart`](https://rrmaximiliano.github.io/ietoolkit-r/articles/ieboilstart.md) | 6 | 34 | 0 | 0 | 0 | ✔ pass |
-| [`ieddtab`](https://rrmaximiliano.github.io/ietoolkit-r/articles/ieddtab.md) | 17 | 92 | 0 | 0 | 0 | ✔ pass |
-| [`iedropone`](https://rrmaximiliano.github.io/ietoolkit-r/articles/iedropone.md) | 6 | 20 | 0 | 0 | 0 | ✔ pass |
-| [`iefolder`](https://rrmaximiliano.github.io/ietoolkit-r/articles/iefolder.md) | 9 | 112 | 0 | 0 | 0 | ✔ pass |
-| [`iegitaddmd`](https://rrmaximiliano.github.io/ietoolkit-r/articles/iegitaddmd.md) | 13 | 66 | 0 | 0 | 0 | ✔ pass |
-| [`iegraph`](https://rrmaximiliano.github.io/ietoolkit-r/articles/iegraph.md) | 8 | 58 | 0 | 0 | 0 | ✔ pass |
-| [`iekdensity`](https://rrmaximiliano.github.io/ietoolkit-r/articles/iekdensity.md) | 9 | 77 | 0 | 0 | 0 | ✔ pass |
-| [`iematch`](https://rrmaximiliano.github.io/ietoolkit-r/articles/iematch.md) | 22 | 151 | 0 | 0 | 0 | ✔ pass |
-| [`iesave`](https://rrmaximiliano.github.io/ietoolkit-r/articles/iesave.md) | 10 | 43 | 0 | 0 | 0 | ✔ pass |
+| [`iebaltab`](https://www.rrmaximiliano.com/ietoolkit-r/articles/iebaltab.md) | 17 | 119 | 0 | 0 | 0 | ✔ pass |
+| [`ieboilstart`](https://www.rrmaximiliano.com/ietoolkit-r/articles/ieboilstart.md) | 6 | 34 | 0 | 0 | 0 | ✔ pass |
+| [`ieddtab`](https://www.rrmaximiliano.com/ietoolkit-r/articles/ieddtab.md) | 17 | 92 | 0 | 0 | 0 | ✔ pass |
+| [`iedropone`](https://www.rrmaximiliano.com/ietoolkit-r/articles/iedropone.md) | 6 | 20 | 0 | 0 | 0 | ✔ pass |
+| [`iefolder`](https://www.rrmaximiliano.com/ietoolkit-r/articles/iefolder.md) | 9 | 112 | 0 | 0 | 0 | ✔ pass |
+| [`iegitaddmd`](https://www.rrmaximiliano.com/ietoolkit-r/articles/iegitaddmd.md) | 13 | 66 | 0 | 0 | 0 | ✔ pass |
+| [`iegraph`](https://www.rrmaximiliano.com/ietoolkit-r/articles/iegraph.md) | 8 | 58 | 0 | 0 | 0 | ✔ pass |
+| [`iekdensity`](https://www.rrmaximiliano.com/ietoolkit-r/articles/iekdensity.md) | 9 | 77 | 0 | 0 | 0 | ✔ pass |
+| [`iematch`](https://www.rrmaximiliano.com/ietoolkit-r/articles/iematch.md) | 22 | 151 | 0 | 0 | 0 | ✔ pass |
+| [`iesave`](https://www.rrmaximiliano.com/ietoolkit-r/articles/iesave.md) | 10 | 43 | 0 | 0 | 0 | ✔ pass |
 | `ietoolkit` | 2 | 6 | 0 | 0 | 0 | ✔ pass |
 
 In total, 778 expectations in 119 tests were run on 29 December 2026

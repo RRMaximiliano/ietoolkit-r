@@ -1,6 +1,6 @@
 # iesave: save data with an ID check and a metadata report
 
-[`iesave()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iesave.md)
+[`iesave()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iesave.md)
 saves a data set after checking that its ID variables uniquely and fully
 identify the observations, and can write a report with metadata on the
 data set and on every variable. It reproduces the checks, the error
@@ -105,7 +105,7 @@ This report was created by the R function iesave() in the ietoolkit R package (v
 - **.dta version used:** 14
 - **Data signature:** 600:15:fe4b5c477bcf624424d41ad72aa29e31
 - **Last saved by:** User info withheld, see option userinfo in command iesave.
-- **Last saved at:** 02:34:18 29 Dec 2026
+- **Last saved at:** 02:36:52 29 Dec 2026
 
 ## Variable type: String
 
@@ -207,7 +207,7 @@ ID variable(s):,hhid
 .dta version used:,13
 Data signature:,600:15:fe4b5c477bcf624424d41ad72aa29e31
 Last saved by:,User info withheld, see option userinfo in command iesave.
-Last saved at:,02:34:18 29 Dec 2026
+Last saved at:,02:36:52 29 Dec 2026
 
 Variable type: String
 Name,Label,Type,Complete obs,Number of levels
@@ -370,7 +370,7 @@ This report was created by the R function iesave() in the ietoolkit R package (v
 - **.dta version used:** 14
 - **Data signature:** 600:27:303b0aba8b4907b0cc22fd3255aa34a9
 - **Last saved by:** User info withheld, see option userinfo in command iesave.
-- **Last saved at:** 02:34:18 29 Dec 2026
+- **Last saved at:** 02:36:52 29 Dec 2026
 
 ## Variable type: String
 
@@ -539,7 +539,7 @@ ID variable(s):,hhid district
 .dta version used:,14
 Data signature:,600:27:303b0aba8b4907b0cc22fd3255aa34a9
 Last saved by:,User info withheld, see option userinfo in command iesave.
-Last saved at:,02:34:18 29 Dec 2026
+Last saved at:,02:36:52 29 Dec 2026
 
 Variable type: String
 Name,Label,Type,Complete obs,Number of levels
@@ -666,7 +666,7 @@ identical (115 is .dta version 12, 117 is 13, 118 is 14).
 
 ## Example 5: errors
 
-[`iesave()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iesave.md)
+[`iesave()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iesave.md)
 stops with an error exactly where Stata does. The R error carries
 Stata’s return code in its field `rc`, which the table compares.
 

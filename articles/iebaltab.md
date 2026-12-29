@@ -1,6 +1,6 @@
 # iebaltab: balance tables
 
-[`iebaltab()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iebaltab.md)
+[`iebaltab()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iebaltab.md)
 produces balance tables: for each balance variable it reports the mean
 of every group and tests the difference in means between groups. It
 reproduces the regressions, variance estimators, result matrices and
@@ -263,7 +263,7 @@ table identical cell by cell.
 
 Large variances overflow the default `%9.3f` format. Stata then prints
 them in exponential notation, and
-[`iebaltab()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iebaltab.md)
+[`iebaltab()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iebaltab.md)
 follows the same rule.
 
 Stata

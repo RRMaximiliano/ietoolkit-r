@@ -1,6 +1,6 @@
 # iefolder: DIME project folders
 
-[`iefolder()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iefolder.md)
+[`iefolder()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iefolder.md)
 creates the `DataWork` folder of a project with the folder structure
 that DIME Analytics recommends, together with master scripts that define
 a path to every main folder. It then adds folders for data collection
@@ -29,7 +29,7 @@ The Stata command line becomes the first arguments of the R function,
 either as separate strings or as one string. The default language is R,
 because users of an R package will usually want R scripts. When an item
 is added to an existing project and `language` is not given,
-[`iefolder()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iefolder.md)
+[`iefolder()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iefolder.md)
 uses the language of the master script it finds in `DataWork`.
 
 | Stata | R |
@@ -739,7 +739,7 @@ twelve task masters.
 
 ## Calls that fail
 
-[`iefolder()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iefolder.md)
+[`iefolder()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iefolder.md)
 stops with an error in every situation in which the Stata command stops,
 and it checks all names before it creates anything, so a failed call
 leaves the folders and the master do-file unchanged. The table lists the
@@ -775,7 +775,7 @@ unchanged, as in Stata.
 ## R scripts instead of do-files
 
 With `language = "r"`,
-[`iefolder()`](https://rrmaximiliano.github.io/ietoolkit-r/reference/iefolder.md)
+[`iefolder()`](https://www.rrmaximiliano.com/ietoolkit-r/reference/iefolder.md)
 creates the same folders and writes R scripts in place of the do-files:
 `DataWork/main.R` instead of `Project_MasterDofile.do`,
 `global_setup.R`, `<round>_main.R` in each round folder and
