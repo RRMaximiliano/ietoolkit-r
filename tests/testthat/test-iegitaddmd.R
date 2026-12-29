@@ -94,7 +94,8 @@ for (case in names(cases)) {
     ev <- igmd_events(out$messages, root)
     expect_identical(ev, igmd_stata_events(case))
     reported <- sort(sub("^(created|dryrun) ", "", ev[!startsWith(ev, "skipped")]))
-    expect_identical(sort(sub(root, "<root>", out$files, fixed = TRUE)), reported)
+    sl <- function(x) gsub("\\", "/", x, fixed = TRUE)
+    expect_identical(sort(sub(sl(root), "<root>", sl(out$files), fixed = TRUE)), reported)
   })
 }
 
