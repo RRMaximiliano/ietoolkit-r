@@ -1,0 +1,1 @@
+Treatment effect = 17.828 (210.696). N = 600.

@@ -1,0 +1,17 @@
+%%% Table created in Stata by ieddtable (https://github.com/worldbank/ietoolkit)
+
+\begin{tabular}{@{\extracolsep{5pt}}lccccc}
+\hline \hline \\[-1.8ex]
+& \multicolumn{2}{c}{Control} & \multicolumn{2}{c}{Treatment}  & \multicolumn{1}{c}{Difference-in-differences} \\
+& \multicolumn{1}{c}{Baseline} & \multicolumn{1}{c}{Difference} & \multicolumn{1}{c}{Baseline} & \multicolumn{1}{c}{Difference} & \multicolumn{1}{c}{} \\
+Variable  & Mean/(SE)  & Coef/(SE)  & Mean/(SE)  & Coef/(SE)  & Coef/(SE) \\
+& (1) & (2) & (3) & (4) & (5) \\ \hline
+      Consumption (USD)   & \begin{tabular}[t]{@{}c@{}} 2548.15 \\ (218.46) \end{tabular}   & \begin{tabular}[t]{@{}c@{}} 44.71*** \\ (9.33) \end{tabular}   & \begin{tabular}[t]{@{}c@{}} 2565.97 \\ (132.95) \end{tabular}   & \begin{tabular}[t]{@{}c@{}} 99.78*** \\ (7.48) \end{tabular}   & \begin{tabular}[t]{@{}c@{}} 55.06*** \\ (11.84) \end{tabular}    \rule{0pt}{3ex}\\
+      Has a phone \& more  & \begin{tabular}[t]{@{}c@{}} 0.59 \\ (0.03) \end{tabular}   & \begin{tabular}[t]{@{}c@{}} 0.04*** \\ (0.01) \end{tabular}   & \begin{tabular}[t]{@{}c@{}} 0.60 \\ (0.03) \end{tabular}   & \begin{tabular}[t]{@{}c@{}} 0.09*** \\ (0.01) \end{tabular}   & \begin{tabular}[t]{@{}c@{}} 0.05*** \\ (0.02) \end{tabular}    \rule{0pt}{3ex}\\
+N & 240 & 480 & 360 & 720 & 1200 \\
+Clusters & 24 & 24 & 36 & 36 & 60 \\
+\hline \hline \\[-1.8ex]
+%%% This is the note. If it does not have the correct margins, use texnotewidth() option or change the number before '\textwidth' in line below to fit it to table size.
+\multicolumn{6}{@{} p{1\textwidth}}
+{\textit{Notes}: The baseline means only include observations not omitted in the 1st and 2nd differences. The number of observations in the 1st and 2nd differences includes both baseline and follow-up observations. ***, **, and * indicate significance at the .01, .05, and .1 percent critical level. All columns display standard errors clustered at variable village.}
+\end{tabular}

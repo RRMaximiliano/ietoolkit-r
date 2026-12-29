@@ -1,0 +1,325 @@
+---
+title: "iesave: save data with an ID check and a metadata report"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+source("_sbs.R")
+normalize <- ietoolkit:::iesave_normalize_report
+
+# Run one report case: show the Stata and R code with the reports they write,
+# then compare the reports line by line.
+report_case <- function(ref, stata, r) {
+  res <- suppressMessages(eval(parse(text = r)))
+  s <- readLines(ref_file(ref), warn = FALSE)
+  out <- sbs(stata, r, pre_html(s), pre_html(res$report))
+  same_len <- length(s) == length(res$report)
+  n_raw <- if (same_len) sum(s == res$report) else 0L
+  ok <- identical(normalize(res$report), normalize(s))
+  detail <- paste0(length(s), " report lines compared. ", n_raw,
+                   " are identical as written; the other ", length(s) - n_raw,
+                   " contain only fields that cannot be identical (see below) and ",
+                   if (ok) "agree" else "do not agree",
+                   " once these fields are replaced by placeholders.")
+  emit(out, check_html(ok, detail))
+}
+
+rc_of <- function(expr) {
+  tryCatch({
+    suppressMessages(expr)
+    0L
+  }, ietoolkit_error = function(e) e$rc)
+}
+```
+
+`iesave()` saves a data set after checking that its ID variables uniquely
+and fully identify the observations, and can write a report with metadata on
+the data set and on every variable. It reproduces the checks, the error
+conditions and the report of the Stata command `iesave` (ietoolkit 7.5).
+The report is meant to be tracked in Git next to the code: when a change in
+the code changes the data, the report changes too, even though the data file
+itself is not tracked.
+
+Each example below shows the Stata call on the left and the equivalent R call
+on the right, each with the report it writes. The Stata reports are the files
+Stata wrote when the validation do-file ran; the R reports are written when
+this page is built. Both languages read the same file,
+`inst/extdata/ie_sample.csv`, a simulated baseline survey with 600
+households.
+
+## Argument names
+
+The R arguments keep the Stata option names. The sub-options of Stata's
+`report()` become separate arguments.
+
+| Stata | R |
+|---|---|
+| `iesave "file.dta", idvars(hhid)` | `iesave(data, "file.dta", idvars = "hhid")` |
+| `version(13.1)` | `version = "13.1"` or `version = 13.1` |
+| `replace`, `userinfo` | `replace = TRUE`, `userinfo = TRUE` |
+| `report` | `report = TRUE` |
+| `report(path("r.md") replace)` | `report_path = "r.md", report_replace = TRUE` |
+| `report(csv noalpha)` | `csv = TRUE, noalpha = TRUE` |
+| `r(idvars)`, `r(N)`, `r(datasig)`, ... | `res$idvars`, `res$N`, `res$datasig`, ... |
+
+The file format follows the extension: `.dta` (written with the haven
+package), `.rds` or `.csv`. The argument `version` is required for `.dta`
+files and has no effect on the other formats. A number such as `16` cannot be
+told apart from `16.0` in R, so it is read as `"16.0"`, which Stata allows;
+the string `"16"` is rejected, as in Stata.
+
+## Example 1: markdown report
+
+```{r}
+report_case("iesave_basic.md",
+  'iesave "sample.dta", idvars(hhid) ///
+  version(15) replace report',
+  'iesave(ie_sample, tempfile(fileext = ".dta"),
+       idvars = "hhid", version = 15,
+       report = TRUE)')
+```
+
+Version 15 has no `.dta` format of its own, so both commands save in the
+format of version 14 and say so.
+
+## Example 2: CSV report in the order of the data
+
+```{r}
+report_case("iesave_csv.csv",
+  'iesave "sample.dta", idvars(hhid) ///
+  version(13.1) replace report(csv noalpha)',
+  'iesave(ie_sample, tempfile(fileext = ".dta"),
+       idvars = "hhid", version = 13.1,
+       csv = TRUE, noalpha = TRUE)')
+```
+
+In the CSV report, numbers that are shorter than Stata's nine-character
+`%9.4g` display width keep one leading space. R writes the same spaces.
+
+## Example 3: dates, labels, storage types and missing values
+
+This example adds variables to the data that cover every part of the report:
+a date and a date-time, a categorical variable with unlabelled levels and
+missing values, strings with empty values, an all-missing variable, a label
+that contains a comma, and integers at the limits of Stata's `byte` and
+`int` storage types. The data have two ID variables.
+
+```{r}
+edge_stata <- 'gen survey_date = mdy(1,1,2024) + mod(hhid*7, 120)
+format survey_date %td
+gen double interview_time = ///
+  clock("2024-01-01 08:00:00", "YMDhms") + hhid*5400000
+format interview_time %tc
+gen half = hhid/2
+gen big = hhid*1000
+label variable big "Big number, scaled"
+gen edge_byte = cond(hhid==1, 100, cond(hhid==2, -127, 0))
+gen edge_int = cond(hhid==1, 101, 0)
+gen edge_neg = cond(hhid==1, -128, 0)
+gen region = mod(hhid, 7)
+replace region = . if mod(hhid, 50) == 0
+label define reg 0 "North" 1 "South" 2 "East"
+label values region reg
+label variable region "Region"
+gen note = cond(mod(hhid,3)==0, "", "note " + string(mod(hhid,4)))
+gen score = mod(hhid*13, 101) - 50
+gen allmiss = .
+gen str1 emptystr = ""
+iesave "edge.dta", idvars(hhid district) ///
+  version(14) replace report'
+edge_r <- 'd <- ie_sample
+h <- as.vector(unclass(d$hhid)); attributes(h) <- NULL
+d$survey_date <- as.Date("2024-01-01") + (h * 7) %% 120
+d$interview_time <-
+  as.POSIXct("2024-01-01 08:00:00", tz = "UTC") + h * 5400
+d$half <- h / 2
+d$big <- structure(h * 1000, label = "Big number, scaled")
+d$edge_byte <- ifelse(h == 1, 100, ifelse(h == 2, -127, 0))
+d$edge_int <- ifelse(h == 1, 101, 0)
+d$edge_neg <- ifelse(h == 1, -128, 0)
+reg <- h %% 7
+reg[h %% 50 == 0] <- NA
+d$region <- structure(reg, label = "Region",
+  labels = c(North = 0, South = 1, East = 2))
+d$note <- ifelse(h %% 3 == 0, "", paste("note", h %% 4))
+d$score <- (h * 13) %% 101 - 50
+d$allmiss <- NA_real_
+d$emptystr <- ""
+iesave(d, tempfile(fileext = ".dta"),
+       idvars = c("hhid", "district"),
+       version = 14, report = TRUE)'
+report_case("iesave_edge.md", edge_stata, edge_r)
+```
+
+The same data with a CSV report:
+
+```{r}
+report_case("iesave_edge.csv",
+  sub("replace report$", "replace report(csv)", edge_stata),
+  sub("report = TRUE\\)$", "csv = TRUE)", edge_r))
+```
+
+## Fields that cannot be identical
+
+The comparisons above replace the following fields with placeholders before
+comparing; every other character of the reports is compared as written.
+
+* The first line names the program that wrote the report.
+* "Data signature": Stata's `datasignature` uses a checksum whose algorithm
+  is not published. R reports `N:k:md5`, where `md5` is the MD5 hash of the
+  variable names and values in their current order. Like Stata's
+  signature, it changes when any value, variable name or the sort order
+  changes, so it serves the same purpose in Git.
+* "Last saved at" is the time of saving, and "Last saved by" names the user
+  and computer when `userinfo = TRUE` (without it, both languages write the
+  same text).
+* "Value label": R has no names for sets of value labels, so R writes the
+  name of the variable. This is also the name haven gives to the value
+  label when it writes a `.dta` file. Stata writes the name of the label,
+  `arms` for `treatment` in these data.
+* "Number of unlabeled levels": Stata 7.5 counts the words of a quoted
+  string, which is always one, so it reports 1 whenever at least one level
+  has no label. R reports the number of levels without a label: 4 for
+  `region` in Example 3. The comparison checks that both are zero or both
+  are positive.
+* "Top count": Stata sorts the levels by their count with `gsort`, which
+  orders levels with the same count arbitrarily, so two Stata runs can list
+  "Treatment A:180 Treatment B:180" in either order. R lists tied levels in
+  the order of their values. The comparison sorts tied levels by label, and
+  when the five levels shown end in a tie that continues beyond them, it
+  masks the labels of that tie.
+
+The column "Type" holds the storage type the variable has after Stata's
+`compress`, which R computes from the values: `byte`, `int` or `long` for
+integers in the ranges of these types, `double` for other numbers, and
+`str#` for strings. It matches in every example. R has no single-precision
+numbers, so `float` cannot occur, while data that Stata stores as `float`
+show `double` in R. All statistics, formats and labels are identical.
+Numbers are formatted with an exact port of Stata's `%9.4g` display format,
+which was checked against Stata on 40,000 numbers between 1e-10 and 1e12.
+
+## Example 4: the .dta version of the saved file
+
+For every Stata version, the file R saves has the same `.dta` format (the
+release number in the file header) as the file Stata saves.
+
+```{r}
+ref <- utils::read.csv(ref_file("iesave_dtaversion.csv"), colClasses = "character")
+dta_release <- function(path) {
+  b <- readBin(path, "raw", 64L)
+  if (b[1] == as.raw(0x3c)) {
+    txt <- rawToChar(b[b != as.raw(0)])
+    return(as.integer(sub("^.*<release>([0-9]+)</release>.*$", "\\1", txt)))
+  }
+  as.integer(b[1])
+}
+r_rel <- vapply(ref$version, function(v) {
+  f <- tempfile(fileext = ".dta")
+  suppressMessages(iesave(ie_sample, f, idvars = "hhid", version = v))
+  dta_release(f)
+}, integer(1))
+tab <- rbind(c("version()", "Stata: release written", "R: release written"),
+             cbind(ref$version, ref$release, r_rel))
+emit(sbs('foreach v in 12 12.1 13 13.1 14 15.1 16.0 19.5 {
+  iesave "v.dta", idvars(hhid) version(`v\') replace
+  dtaversion "v.dta"
+}',
+'for (v in c("12", "12.1", "13", "13.1", "14", "15.1",
+           "16.0", "19.5")) {
+  iesave(ie_sample, "v.dta", idvars = "hhid",
+         version = v, replace = TRUE)
+}'),
+  table_html(tab, header_rows = 1L),
+  check_html(all(as.integer(ref$release) == r_rel),
+             paste0(nrow(ref), " versions compared; release numbers ",
+                    if (all(as.integer(ref$release) == r_rel)) "identical" else "differ",
+                    " (115 is .dta version 12, 117 is 13, 118 is 14).")))
+```
+
+## Example 5: errors
+
+`iesave()` stops with an error exactly where Stata does. The R error carries
+Stata's return code in its field `rc`, which the table compares.
+
+```{r}
+ref <- utils::read.csv(ref_file("iesave_errors.csv"), colClasses = c("character", "integer"))
+td <- tempfile("iesave")
+dir.create(td)
+d <- ie_sample
+f <- file.path(td, "err.dta")
+d_dup <- d; d_dup$hhid[2] <- 1L
+d_miss <- d; d_miss$hhid[3] <- NA
+d_two <- d; d_two$village[3] <- NA; d_two$hhid[2] <- 1L
+suppressMessages(iesave(d, file.path(td, "exists.dta"), idvars = "hhid", version = 14))
+suppressMessages(iesave(d, file.path(td, "rep.dta"), idvars = "hhid", version = 14,
+                        replace = TRUE, report_path = file.path(td, "rep.md")))
+cases <- list(
+  dup_id = list("A duplicated ID", rc_of(iesave(d_dup, f, idvars = "hhid", version = 14, replace = TRUE))),
+  missing_id = list("A missing ID", rc_of(iesave(d_miss, f, idvars = "hhid", version = 14, replace = TRUE))),
+  missing_dup_two_ids = list("Two ID variables, one missing and one duplicated value",
+    rc_of(iesave(d_two, f, idvars = c("hhid", "village"), version = 14, replace = TRUE))),
+  version_16 = list("version(16), which is not an allowed version",
+    rc_of(iesave(d, f, idvars = "hhid", version = "16", replace = TRUE))),
+  version_11 = list("version(11)", rc_of(iesave(d, f, idvars = "hhid", version = 11, replace = TRUE))),
+  bad_extension = list("A data file ending in .txt",
+    rc_of(iesave(d, file.path(td, "err.txt"), idvars = "hhid", version = 14, replace = TRUE))),
+  no_folder = list("A folder that does not exist",
+    rc_of(iesave(d, file.path(td, "no", "err.dta"), idvars = "hhid", version = 14, replace = TRUE))),
+  idvar_not_found = list("An ID variable that does not exist",
+    rc_of(iesave(d, f, idvars = "nosuchvar", version = 14, replace = TRUE))),
+  file_exists = list("The data file exists and replace is not used",
+    rc_of(iesave(d, file.path(td, "exists.dta"), idvars = "hhid", version = 14))),
+  report_exists = list("The report exists and its replace is not used",
+    rc_of(iesave(d, file.path(td, "rep.dta"), idvars = "hhid", version = 14, replace = TRUE,
+                 report_path = file.path(td, "rep.md")))),
+  report_bad_extension = list("A report file ending in .txt",
+    rc_of(iesave(d, file.path(td, "rep.dta"), idvars = "hhid", version = 14, replace = TRUE,
+                 report_path = file.path(td, "rep.txt")))),
+  report_no_folder = list("A report folder that does not exist",
+    rc_of(iesave(d, file.path(td, "rep.dta"), idvars = "hhid", version = 14, replace = TRUE,
+                 report_path = file.path(td, "no", "rep.md"))))
+)
+r_rc <- vapply(ref$case, function(k) cases[[k]][[2]], integer(1))
+desc <- vapply(ref$case, function(k) cases[[k]][[1]], character(1))
+tab <- rbind(c("Case", "Stata return code", "R return code"), cbind(desc, ref$rc, r_rc))
+ok <- identical(unname(r_rc), ref$rc)
+emit(table_html(tab, header_rows = 1L),
+     check_html(ok, paste0(nrow(ref), " error cases compared; return codes ",
+                           if (ok) "identical" else "differ", ".")))
+```
+
+For example, a duplicated ID gives this error in R:
+
+```{r, echo = TRUE, error = TRUE}
+d <- ie_sample
+d$hhid[2] <- 1
+iesave(d, tempfile(fileext = ".rds"), idvars = "hhid")
+```
+
+R allows `.rds` and `.csv` data files, which Stata does not write, so an
+extension error in R lists these formats as allowed. Stata also rejects a
+report path without a folder, such as `report(path("r.md"))`, because it
+looks for the folder before the last slash; R reads such a path as relative
+to the working directory.
+
+## Returned values
+
+```{r}
+ref <- utils::read.csv(ref_file("iesave_return.csv"), colClasses = "character")
+res <- suppressMessages(iesave(ie_sample, tempfile(fileext = ".rds"), idvars = "hhid"))
+r_val <- vapply(ref$name, function(n) as.character(res[[n]]), character(1))
+comparable <- c("idvars", "N", "numvars", "username", "computerid")
+same <- ref$value == r_val
+tab <- rbind(c("Returned value", "Stata r()", "R"),
+             cbind(ref$name, ref$value, r_val))
+ok <- all(same[ref$name %in% comparable]) && all(ref$name %in% names(res))
+emit(table_html(tab, header_rows = 1L),
+     check_html(ok, paste0("All ", nrow(ref), " values Stata returns are returned in R; the ",
+                           length(comparable), " that do not depend on the software are identical. ",
+                           "The data signature and the version settings differ by design.")))
+```
+
+For `.rds` files, the same metadata is stored in the attribute `"iesave"` of
+the saved data, the counterpart of the characteristics `_dta[iesave_*]` that
+Stata adds to the data. haven cannot write characteristics or notes, so a
+`.dta` file saved by R does not contain them.

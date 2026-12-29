@@ -1,0 +1,4 @@
+{bf:Treatment effects} =
+  [treatment == 1] 22.725 (239.892);
+  [treatment == 2] 12.931 (247.994);
+  N = 600.

@@ -1,0 +1,102 @@
+DataWork/
+DataWork/Project_MasterDofile.do
+DataWork/global_setup.do
+DataWork/EncryptedData/
+DataWork/EncryptedData/Round Endline Encrypted/
+DataWork/EncryptedData/Round Endline Encrypted/High Frequency Checks/
+DataWork/EncryptedData/Round Endline Encrypted/Raw Identified Data/
+DataWork/EncryptedData/Round Endline Encrypted/Dofiles Import/
+DataWork/EncryptedData/Round Endline Encrypted/Dofiles Import/EL_import_MasterDofile.do
+DataWork/EncryptedData/Round Baseline Encrypted/
+DataWork/EncryptedData/Round Baseline Encrypted/High Frequency Checks/
+DataWork/EncryptedData/Round Baseline Encrypted/Raw Identified Data/
+DataWork/EncryptedData/Round Baseline Encrypted/Dofiles Import/
+DataWork/EncryptedData/Round Baseline Encrypted/Dofiles Import/Baseline_import_MasterDofile.do
+DataWork/EncryptedData/Master village Encrypted/
+DataWork/EncryptedData/Master village Encrypted/DataSet/
+DataWork/EncryptedData/Master village Encrypted/Sampling/
+DataWork/EncryptedData/Master village Encrypted/Treatment Assignment/
+DataWork/EncryptedData/Subfolder followup Encrypted/
+DataWork/EncryptedData/Subfolder followup Encrypted/Round studentFU Encrypted/
+DataWork/EncryptedData/Subfolder followup Encrypted/Round studentFU Encrypted/High Frequency Checks/
+DataWork/EncryptedData/Subfolder followup Encrypted/Round studentFU Encrypted/Raw Identified Data/
+DataWork/EncryptedData/Subfolder followup Encrypted/Round studentFU Encrypted/Dofiles Import/
+DataWork/EncryptedData/Subfolder followup Encrypted/Round studentFU Encrypted/Dofiles Import/sFU_import_MasterDofile.do
+DataWork/EncryptedData/Master household Encrypted/
+DataWork/EncryptedData/Master household Encrypted/DataSet/
+DataWork/EncryptedData/Master household Encrypted/Sampling/
+DataWork/EncryptedData/Master household Encrypted/Treatment Assignment/
+DataWork/followup/
+DataWork/followup/studentFU/
+DataWork/followup/studentFU/studentFU_MasterDofile.do
+DataWork/followup/studentFU/Documentation/
+DataWork/followup/studentFU/Dofiles/
+DataWork/followup/studentFU/Dofiles/sFU_cleaning_MasterDofile.do
+DataWork/followup/studentFU/Dofiles/sFU_construct_MasterDofile.do
+DataWork/followup/studentFU/Dofiles/sFU_analysis_MasterDofile.do
+DataWork/followup/studentFU/Dofiles/Analysis/
+DataWork/followup/studentFU/Dofiles/Cleaning/
+DataWork/followup/studentFU/Dofiles/Construct/
+DataWork/followup/studentFU/DataSets/
+DataWork/followup/studentFU/DataSets/Deidentified/
+DataWork/followup/studentFU/DataSets/Final/
+DataWork/followup/studentFU/DataSets/Intermediate/
+DataWork/followup/studentFU/Output/
+DataWork/followup/studentFU/Output/Final/
+DataWork/followup/studentFU/Output/Raw/
+DataWork/followup/studentFU/Questionnaire/
+DataWork/followup/studentFU/Questionnaire/PreloadData/
+DataWork/followup/studentFU/Questionnaire/Questionnaire Final/
+DataWork/followup/studentFU/Questionnaire/Questionnaire Documentation/
+DataWork/followup/studentFU/Questionnaire/Questionnaire Develop/
+DataWork/Baseline/
+DataWork/Baseline/Baseline_MasterDofile.do
+DataWork/Baseline/Documentation/
+DataWork/Baseline/Dofiles/
+DataWork/Baseline/Dofiles/Baseline_cleaning_MasterDofile.do
+DataWork/Baseline/Dofiles/Baseline_analysis_MasterDofile.do
+DataWork/Baseline/Dofiles/Baseline_construct_MasterDofile.do
+DataWork/Baseline/Dofiles/Analysis/
+DataWork/Baseline/Dofiles/Cleaning/
+DataWork/Baseline/Dofiles/Construct/
+DataWork/Baseline/DataSets/
+DataWork/Baseline/DataSets/Deidentified/
+DataWork/Baseline/DataSets/Final/
+DataWork/Baseline/DataSets/Intermediate/
+DataWork/Baseline/Output/
+DataWork/Baseline/Output/Final/
+DataWork/Baseline/Output/Raw/
+DataWork/Baseline/Questionnaire/
+DataWork/Baseline/Questionnaire/PreloadData/
+DataWork/Baseline/Questionnaire/Questionnaire Final/
+DataWork/Baseline/Questionnaire/Questionnaire Documentation/
+DataWork/Baseline/Questionnaire/Questionnaire Develop/
+DataWork/Endline/
+DataWork/Endline/Endline_MasterDofile.do
+DataWork/Endline/Documentation/
+DataWork/Endline/Dofiles/
+DataWork/Endline/Dofiles/EL_analysis_MasterDofile.do
+DataWork/Endline/Dofiles/EL_cleaning_MasterDofile.do
+DataWork/Endline/Dofiles/EL_construct_MasterDofile.do
+DataWork/Endline/Dofiles/Analysis/
+DataWork/Endline/Dofiles/Cleaning/
+DataWork/Endline/Dofiles/Construct/
+DataWork/Endline/DataSets/
+DataWork/Endline/DataSets/Deidentified/
+DataWork/Endline/DataSets/Final/
+DataWork/Endline/DataSets/Intermediate/
+DataWork/Endline/Output/
+DataWork/Endline/Output/Final/
+DataWork/Endline/Output/Raw/
+DataWork/Endline/Questionnaire/
+DataWork/Endline/Questionnaire/PreloadData/
+DataWork/Endline/Questionnaire/Questionnaire Final/
+DataWork/Endline/Questionnaire/Questionnaire Documentation/
+DataWork/Endline/Questionnaire/Questionnaire Develop/
+DataWork/MasterData/
+DataWork/MasterData/village/
+DataWork/MasterData/village/Dofiles/
+DataWork/MasterData/village/DataSet/
+DataWork/MasterData/household/
+DataWork/MasterData/household/Dofiles/
+DataWork/MasterData/household/DataSet/

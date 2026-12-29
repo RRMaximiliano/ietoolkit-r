@@ -1,0 +1,21 @@
+hidden/
+hidden/README.md	3240
+output/
+output/tables/
+output/tables/README.md	3240
+output/figures/
+output/figures/README.md	3240
+code/
+code/main.do	7
+docs/
+docs/README.md	3240
+skipme/
+skipme/empty/
+skipme/empty/README.md	3240
+.git/
+.git/HEAD	21
+data/
+data/clean/
+data/clean/data.csv	9
+data/raw/
+data/raw/README.md	3240

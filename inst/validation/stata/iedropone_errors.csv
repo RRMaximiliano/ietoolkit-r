@@ -1,0 +1,15 @@
+case,rc,N
+zero_match,2000,600
+too_many,912,600
+too_few,910,600
+zerook_too_many,912,600
+mval_one_zero,2000,600
+mval_one_too_many,912,600
+mvar_without_mval,197,600
+mval_without_mvar,197,600
+no_condition,197,600
+numobs_zero,125,600
+numobs_fraction,126,600
+mvar_not_found,111,600
+mval_not_numeric,111,600
+missing_r_semantics,912,600

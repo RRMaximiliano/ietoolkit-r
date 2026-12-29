@@ -1,0 +1,284 @@
+---
+title: "iegitaddmd: placeholders for empty folders"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+source("_sbs.R")
+
+write_txt <- function(path, text) {
+  con <- file(path, open = "wb")
+  writeBin(charToRaw(paste0(text, "\n")), con)
+  close(con)
+}
+
+# The fixture folder tree of inst/validation/do/iegitaddmd.do
+fixture <- function(root) {
+  for (d in c(".git", "code", "data/raw", "data/clean", "docs", "hidden", "output/tables",
+              "output/figures", "skipme/empty")) {
+    dir.create(file.path(root, d), recursive = TRUE)
+  }
+  write_txt(file.path(root, ".git", "HEAD"), "ref: refs/heads/main")
+  write_txt(file.path(root, "data", "clean", "data.csv"), "id,value")
+  write_txt(file.path(root, "docs", "README.md"), "# Existing documentation")
+  write_txt(file.path(root, "hidden", ".gitkeep"), "")
+  root
+}
+clone_tree <- function(root) {
+  for (d in c(".git", "code", "data/clean")) dir.create(file.path(root, d), recursive = TRUE)
+  write_txt(file.path(root, ".git", "HEAD"), "ref: refs/heads/main")
+  write_txt(file.path(root, "code", "main.do"), "* main")
+  write_txt(file.path(root, "data", "clean", "data.csv"), "id,value")
+  root
+}
+
+# Relative paths with file sizes, as recorded by the validation do-file
+tree <- function(root) {
+  f <- list.files(root, recursive = TRUE, all.files = TRUE, include.dirs = TRUE)
+  p <- file.path(root, f)
+  sort(ifelse(dir.exists(p), paste0(f, "/"), paste0(f, "\t", file.size(p))), method = "radix")
+}
+stata_tree <- function(case) {
+  sort(readLines(ref_file(paste0("iegitaddmd_tree_", case, ".txt"))), method = "radix")
+}
+
+# Reported files and skipped folders as "type path"
+events <- function(lines) {
+  type <- ifelse(startsWith(lines, "File ["), "created",
+                 ifelse(startsWith(lines, "DRY RUN!"), "would be created",
+                        ifelse(startsWith(lines, "SKIPPED:"), "skipped", NA)))
+  path <- sub("^[^[]*\\[([^]]*)\\].*$", "\\1", lines)
+  sort(paste(type, path)[!is.na(type)], method = "radix")
+}
+
+custom <- file.path(tempfile("iegitaddmd"), "custom", "placeholder.txt")
+dir.create(dirname(custom), recursive = TRUE)
+write_txt(custom, "This folder is intentionally empty.")
+
+# Run one case on a fresh fixture: show the Stata and R calls with the
+# messages each printed, then compare the resulting folder trees (with file
+# sizes) and the reported files.
+gam_case <- function(case, stata, r, compare = FALSE) {
+  base <- tempfile("iegitaddmd")
+  if (compare) {
+    original <- fixture(file.path(base, "original", "proj"))
+    root <- clone_tree(file.path(base, "clone", "proj"))
+  } else {
+    root <- fixture(file.path(base, "proj"))
+  }
+  msgs <- character()
+  withCallingHandlers(eval(parse(text = r)), message = function(m) {
+    msgs <<- c(msgs, sub("\n$", "", conditionMessage(m)))
+    invokeRestart("muffleMessage")
+  })
+  r_out <- sub(root, "<root>", msgs, fixed = TRUE)
+  s_out <- readLines(ref_file(paste0("iegitaddmd_log_", case, ".txt")))
+  same_tree <- identical(tree(root), stata_tree(case))
+  same_events <- identical(events(r_out), events(s_out))
+  n <- length(events(s_out))
+  emit(sbs(stata, r, pre_html(s_out), pre_html(r_out)),
+       check_html(same_tree && same_events, paste0(
+         "folder tree after the call ", if (same_tree) "identical" else "different",
+         " (", length(stata_tree(case)), " folders and files, with file sizes); ",
+         n, " reported ", if (n == 1) "file or folder" else "files and folders", " ",
+         if (same_events) "identical" else "different", ".")))
+}
+```
+
+Git does not track empty folders, or folders that contain only ignored
+files. A folder structure created with `iefolder()` is therefore not
+shared through GitHub until each folder has some content, and a
+collaborator who clones the repository will be missing the folders that
+the scripts expect. `iegitaddmd()` solves this by creating a placeholder
+file, by default a `README.md` that explains its purpose, in every empty
+subfolder. It reproduces the Stata command `iegitaddmd` (ietoolkit 7.5),
+and the default placeholder file has exactly the content of the file that
+Stata writes.
+
+Each example below runs on the same small folder tree, which the
+validation do-file and this page both build from scratch:
+
+```{r}
+demo <- fixture(file.path(tempfile("iegitaddmd"), "proj"))
+emit(pre_html(c("proj/", paste0("  ", sub("\t[0-9]+$", "", tree(demo))))))
+```
+
+The folders `code`, `data/raw`, `output/tables`, `output/figures` and
+`skipme/empty` are empty. The folder `hidden` contains only the hidden
+file `.gitkeep`, so it is not empty. The folder `.git` is always skipped.
+
+The Stata call is on the left and the R call on the right, each with the
+messages it printed; `<root>` stands for the full path of the folder tree.
+The Stata messages are those that Stata printed when the validation
+do-file ran; the R messages are produced when this page is built. Stata
+visits subfolders in the order the file system lists them while R visits
+them in alphabetical order, so the messages can come in a different order.
+The green box compares the folder tree after the call, including the size
+of every file, and the set of reported files and skipped folders.
+
+## Argument names
+
+| Stata | R |
+|---|---|
+| `folder("$root")` | `folder = root` (first argument) |
+| `comparefolder()`, `customfile()`, `skipfolders()` | `comparefolder`, `customfile`, `skipfolders` (a character vector) |
+| `all`, `skip`, `replace`, `automatic`, `dryrun` | logical arguments, for example `all = TRUE` |
+| the confirmation prompt | `prompt`: `TRUE` asks in the console, a function supplies the answers |
+
+Without `automatic`, both versions ask for confirmation before each file.
+The R function asks only when `prompt` allows it, which by default is in
+an interactive session. In a non-interactive session it stops with an
+error before creating anything, unless `automatic = TRUE` or
+`dryrun = TRUE`, so a script never waits for input that cannot come.
+
+## Example 1: placeholders in all empty folders
+
+```{r}
+gam_case("default",
+  'iegitaddmd, folder("$root") automatic',
+  'iegitaddmd(root, automatic = TRUE)')
+```
+
+## Example 2: a custom placeholder file
+
+The custom file is copied unchanged and keeps its file name.
+
+```{r}
+gam_case("customfile",
+  'iegitaddmd, folder("$root") automatic ///
+  customfile("$custom/placeholder.txt")',
+  'iegitaddmd(root, automatic = TRUE,
+           customfile = custom)')
+```
+
+## Example 3: skipping folders by name
+
+```{r}
+gam_case("skipfolders",
+  'iegitaddmd, folder("$root") skipfolders(skipme) ///
+  automatic',
+  'iegitaddmd(root, skipfolders = "skipme",
+           automatic = TRUE)')
+```
+
+## Example 4: every folder, keeping existing files
+
+With `all`, the placeholder is created in every folder, empty or not. The
+folder `docs` already has a `README.md`; `skip` keeps it.
+
+```{r}
+gam_case("all_skip",
+  'iegitaddmd, folder("$root") all skip automatic',
+  'iegitaddmd(root, all = TRUE, skip = TRUE,
+           automatic = TRUE)')
+```
+
+## Example 5: every folder, replacing existing files
+
+With `replace`, the existing `docs/README.md` is overwritten by the
+placeholder; the folder trees show the new file size.
+
+```{r}
+gam_case("all_replace",
+  'iegitaddmd, folder("$root") all replace automatic',
+  'iegitaddmd(root, all = TRUE, replace = TRUE,
+           automatic = TRUE)')
+```
+
+## Example 6: a dry run
+
+A dry run lists the files that would be created and creates none, so the
+folder tree after the call equals the fixture.
+
+```{r}
+gam_case("dryrun",
+  'iegitaddmd, folder("$root") automatic dryrun',
+  'iegitaddmd(root, automatic = TRUE, dryrun = TRUE)')
+```
+
+## Example 7: comparing a clone with the original folders
+
+Here `root` is a new clone that contains only `.git`, `code` (with a
+script) and `data/clean`, and `original` is the full folder tree of the
+fixture. Every folder that exists only in the original is created in the
+clone, and a placeholder is written in each of its leaf folders. The
+placeholder in `docs` is created even though the original `docs` folder
+has its own `README.md`, because the comparison looks only at folders.
+
+```{r}
+gam_case("compare",
+  'iegitaddmd, folder("$clone") ///
+  comparefolder("$original") automatic',
+  'iegitaddmd(root, comparefolder = original,
+           automatic = TRUE)', compare = TRUE)
+```
+
+```{r}
+gam_case("compare_custom",
+  'iegitaddmd, folder("$clone") ///
+  comparefolder("$original") automatic ///
+  customfile("$custom/placeholder.txt")',
+  'iegitaddmd(root, comparefolder = original,
+           customfile = custom, automatic = TRUE)', compare = TRUE)
+```
+
+## The default placeholder file
+
+```{r}
+root <- fixture(file.path(tempfile("iegitaddmd"), "proj"))
+suppressMessages(iegitaddmd(root, automatic = TRUE))
+r_file <- file.path(root, "code", "README.md")
+s_file <- ref_file("iegitaddmd_README.md")
+r_raw <- readBin(r_file, "raw", file.size(r_file))
+s_raw <- readBin(s_file, "raw", file.size(s_file))
+first <- function(p) {
+  l <- readLines(p)
+  c(substr(l[1:7], 1, 70), "...")
+}
+emit(sbs("* code/README.md written by Stata", "# code/README.md written by R",
+         pre_html(first(s_file)), pre_html(first(r_file))),
+     check_html(identical(r_raw, s_raw), paste0(
+       "the placeholder files are identical byte for byte (", length(s_raw), " bytes).")))
+```
+
+## Calls that fail
+
+The R function stops with an error in every situation in which the Stata
+command stops. The table lists the calls of the validation do-file that
+must fail, the return code that Stata gave, and the error message of the R
+function.
+
+```{r}
+td <- tempfile("iegitaddmd")
+root <- fixture(file.path(td, "errors", "proj"))
+dir.create(file.path(td, "errors", "other", "data"), recursive = TRUE)
+other <- fixture(file.path(td, "other", "proj"))
+calls <- list(
+  no_folder     = list(folder = file.path(td, "nosuch")),
+  short_folder  = list(folder = "/tmp"),
+  no_compare    = list(comparefolder = file.path(td, "nosuch")),
+  compare_name  = list(comparefolder = file.path(td, "errors", "other", "data")),
+  no_customfile = list(customfile = file.path(td, "nosuch.md")),
+  skip_replace  = list(all = TRUE, skip = TRUE, replace = TRUE),
+  compare_all   = list(comparefolder = other, all = TRUE),
+  skip_slash    = list(skipfolders = "data/raw"),
+  skip_wildcard = list(skipfolders = "da*"),
+  all_exists    = list(all = TRUE)
+)
+rc <- utils::read.csv(ref_file("iegitaddmd_errors.csv"), stringsAsFactors = FALSE)
+rows <- lapply(names(calls), function(case) {
+  a <- calls[[case]]
+  if (is.null(a$folder)) a$folder <- root
+  a$automatic <- TRUE
+  err <- tryCatch({ suppressMessages(do.call(iegitaddmd, a)); NA_character_ },
+                  error = function(e) conditionMessage(e))
+  shown <- vapply(a, function(v) if (is.character(v)) sub(td, "<folder>", v, fixed = TRUE) else
+    tolower(as.character(v)), "")
+  c(paste0(names(a), " = ", shown, collapse = ", "), rc$rc[rc$case == case],
+    gsub(td, "<folder>", err, fixed = TRUE))
+})
+m <- rbind(c("R arguments", "Stata return code", "R error message"), do.call(rbind, rows))
+all_fail <- all(!is.na(m[-1, 3])) && all(as.integer(m[-1, 2]) != 0)
+emit(table_html(m, header_rows = 1L),
+     check_html(all_fail, paste0(nrow(m) - 1L, " calls fail in both Stata and R.")))
+```

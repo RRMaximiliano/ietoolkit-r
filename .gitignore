@@ -6,3 +6,4 @@ docs/
 *.log
 *.tar.gz
 ietoolkit.Rcheck/
+Rplots.pdf

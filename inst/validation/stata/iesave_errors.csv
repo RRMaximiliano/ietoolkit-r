@@ -1,0 +1,13 @@
+case,rc
+dup_id,459
+missing_id,459
+missing_dup_two_ids,459
+version_16,198
+version_11,198
+bad_extension,198
+no_folder,601
+idvar_not_found,111
+file_exists,602
+report_exists,601
+report_bad_extension,601
+report_no_folder,601

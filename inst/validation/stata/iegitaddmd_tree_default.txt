@@ -1,0 +1,21 @@
+hidden/
+hidden/.gitkeep	1
+output/
+output/tables/
+output/tables/README.md	3240
+output/figures/
+output/figures/README.md	3240
+code/
+code/README.md	3240
+docs/
+docs/README.md	25
+skipme/
+skipme/empty/
+skipme/empty/README.md	3240
+.git/
+.git/HEAD	21
+data/
+data/clean/
+data/clean/data.csv	9
+data/raw/
+data/raw/README.md	3240

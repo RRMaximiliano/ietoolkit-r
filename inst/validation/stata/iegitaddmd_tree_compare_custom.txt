@@ -1,0 +1,21 @@
+hidden/
+hidden/placeholder.txt	36
+output/
+output/tables/
+output/tables/placeholder.txt	36
+output/figures/
+output/figures/placeholder.txt	36
+code/
+code/main.do	7
+docs/
+docs/placeholder.txt	36
+skipme/
+skipme/empty/
+skipme/empty/placeholder.txt	36
+.git/
+.git/HEAD	21
+data/
+data/clean/
+data/clean/data.csv	9
+data/raw/
+data/raw/placeholder.txt	36

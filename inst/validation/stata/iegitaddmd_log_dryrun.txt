@@ -1,0 +1,6 @@
+DRY RUN! Without option dryrun file [<root>/output/tables/README.md] would have been created.
+DRY RUN! Without option dryrun file [<root>/output/figures/README.md] would have been created.
+DRY RUN! Without option dryrun file [<root>/code/README.md] would have been created.
+DRY RUN! Without option dryrun file [<root>/skipme/empty/README.md] would have been created.
+SKIPPED: Folder [<root>/.git] is skipped. See option skipvars() in iegitaddmd.
+DRY RUN! Without option dryrun file [<root>/data/raw/README.md] would have been created.

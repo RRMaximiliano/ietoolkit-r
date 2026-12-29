@@ -1,0 +1,6 @@
+File [<root>/output/tables/placeholder.txt] created.
+File [<root>/output/figures/placeholder.txt] created.
+File [<root>/code/placeholder.txt] created.
+File [<root>/skipme/empty/placeholder.txt] created.
+SKIPPED: Folder [<root>/.git] is skipped. See option skipvars() in iegitaddmd.
+File [<root>/data/raw/placeholder.txt] created.

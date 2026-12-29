@@ -1,0 +1,32 @@
+DataWork/
+DataWork/Project_MasterDofile.do
+DataWork/global_setup.do
+DataWork/EncryptedData/
+DataWork/EncryptedData/Round Baseline Encrypted/
+DataWork/EncryptedData/Round Baseline Encrypted/High Frequency Checks/
+DataWork/EncryptedData/Round Baseline Encrypted/Raw Identified Data/
+DataWork/EncryptedData/Round Baseline Encrypted/Dofiles Import/
+DataWork/EncryptedData/Round Baseline Encrypted/Dofiles Import/Baseline_import_MasterDofile.do
+DataWork/Baseline/
+DataWork/Baseline/Baseline_MasterDofile.do
+DataWork/Baseline/Documentation/
+DataWork/Baseline/Dofiles/
+DataWork/Baseline/Dofiles/Baseline_cleaning_MasterDofile.do
+DataWork/Baseline/Dofiles/Baseline_analysis_MasterDofile.do
+DataWork/Baseline/Dofiles/Baseline_construct_MasterDofile.do
+DataWork/Baseline/Dofiles/Analysis/
+DataWork/Baseline/Dofiles/Cleaning/
+DataWork/Baseline/Dofiles/Construct/
+DataWork/Baseline/DataSets/
+DataWork/Baseline/DataSets/Deidentified/
+DataWork/Baseline/DataSets/Final/
+DataWork/Baseline/DataSets/Intermediate/
+DataWork/Baseline/Output/
+DataWork/Baseline/Output/Final/
+DataWork/Baseline/Output/Raw/
+DataWork/Baseline/Questionnaire/
+DataWork/Baseline/Questionnaire/PreloadData/
+DataWork/Baseline/Questionnaire/Questionnaire Final/
+DataWork/Baseline/Questionnaire/Questionnaire Documentation/
+DataWork/Baseline/Questionnaire/Questionnaire Develop/
+DataWork/MasterData/

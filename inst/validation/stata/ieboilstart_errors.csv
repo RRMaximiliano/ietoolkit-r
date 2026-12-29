@@ -1,0 +1,12 @@
+case,rc
+version_too_old,198
+version_not_listed,198
+version_malformed,198
+version_too_new,198
+adopath_no_suboption,198
+adopath_bad_suboption,198
+adopath_no_folder,198
+noclear_maxvar,198
+maxvar_too_low,910
+matsize_too_high,912
+setmem_deprecated,198

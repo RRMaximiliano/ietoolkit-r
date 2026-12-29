@@ -1,0 +1,381 @@
+---
+title: "ieddtab: difference-in-differences tables"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+source("_sbs.R")
+
+# The variables the validation do-file adds to the panel, built the same way
+prep_r <- 'd <- ie_panel
+d$wt <- 1 + d$hhid %% 4
+d$iwt <- 0.5 + (d$hhid %% 5) / 4
+d$hhsize <- 2 + (d$hhid * 7) %% 9
+d$hhsize[d$hhid %% 37 == 0] <- NA
+d$cons_k <- as.vector(d$consumption) / 1000
+d$village_m <- d$village
+d$village_m[d$village == 3] <- NA'
+prep_stata <- 'gen double wt  = 1 + mod(hhid, 4)
+gen double iwt = 0.5 + mod(hhid, 5) / 4
+gen double hhsize = 2 + mod(hhid * 7, 9)
+replace hhsize = . if mod(hhid, 37) == 0
+gen double cons_k = consumption / 1000
+gen double village_m = village
+replace village_m = . if village == 3'
+eval(parse(text = prep_r))
+
+# The table lines of a Results-window log written by the do-file
+stata_window <- function(case) {
+  x <- readLines(ref_file(paste0("ieddtab_", case, "_window.txt")), warn = FALSE)
+  x[grepl("^[+|]", x)]
+}
+tex_body <- function(x) x[!startsWith(x, "%%%")]
+
+# Run one validation case: show the Stata and R code side by side with the
+# table each prints, then compare the result matrix, the printed table and
+# the LaTeX file. The savetex path in the R code is replaced by a temporary
+# file so that the page can compare it with the file Stata wrote.
+ddtab_case <- function(case, stata, r, tex = TRUE) {
+  cl <- parse(text = r)[[1]]
+  tex_path <- NULL
+  if (tex) {
+    tex_path <- tempfile(fileext = ".tex")
+    cl$savetex <- tex_path
+    cl$replace <- TRUE
+  }
+  res <- suppressMessages(eval(cl))
+  s_win <- stata_window(case)
+  out <- sbs(stata, r, pre_html(s_win), pre_html(res$window))
+  m <- res$ieddtabResults
+  codes <- matrix("", nrow(m), ncol(m))
+  codes[is.na(m)] <- "."
+  cm <- compare_matrix(m, codes, paste0("ieddtab_", case, "_mat.csv"))
+  same_win <- identical(res$window, s_win)
+  same_tex <- TRUE
+  if (tex) {
+    s_tex <- readLines(ref_file(paste0("ieddtab_", case, ".tex")), warn = FALSE)
+    same_tex <- identical(tex_body(readLines(tex_path, warn = FALSE)), tex_body(s_tex))
+  }
+  ok <- cm$ok && same_win && same_tex
+  detail <- paste0(cm$n, " values in r(ieddtabResults) compared; largest relative ",
+                   "difference ", fmt_diff(cm$maxdiff), "; printed table ",
+                   if (same_win) "identical line by line" else "differs",
+                   if (tex) paste0("; LaTeX file ", if (same_tex) "identical line by line" else "differs"),
+                   ".")
+  emit(out, check_html(ok, detail))
+}
+```
+
+`ieddtab()` estimates a difference-in-differences regression for each
+outcome variable and reports it in one table row together with its
+components: the baseline means of the control and treatment groups, the
+first difference (the change from baseline to follow-up) within each group,
+and the second difference, which is the coefficient on the interaction of
+the time and treatment dummies. It reproduces the regressions, variance
+estimators, the result matrix `r(ieddtabResults)`, the table that Stata
+prints in the Results window and the LaTeX file of the Stata command
+`ieddtab` (ietoolkit 7.5).
+
+All statistics in a row use the observations of that row's
+difference-in-differences regression, so an observation with a missing
+outcome, covariate, weight or cluster identifier is excluded from the
+baseline means and the first differences as well. The baseline means use
+clustered errors when `vce` asks for them, but never robust errors. This is
+how the Stata command works, and `ieddtab()` does the same.
+
+Each example below shows the Stata call on the left and the equivalent R
+call on the right, each with the table it prints. The Stata tables are
+taken from the logs Stata wrote when the validation do-file ran; the R
+tables are computed when this page is built. The green box under each
+example reports the comparison of every value in the result matrix, every
+line of the printed table and every line of the LaTeX file, apart from the
+comment lines at the top of the file, which name the program that wrote it.
+Both languages read the same file, `inst/extdata/ie_panel.csv`, a simulated
+two-round panel of the households in a cluster-randomised trial.
+
+## Argument names
+
+The R arguments keep the Stata option names. Options that are flags in
+Stata are logical arguments in R (`onerow = TRUE`), `if` becomes `subset`,
+and weights are given as a column name plus a type.
+
+| Stata | R |
+|---|---|
+| `ieddtab y1 y2, time(t) treatment(d)` | `ieddtab(data, c("y1", "y2"), time = "t", treatment = "d")` |
+| `if district <= 4` | `subset = district <= 4` |
+| `[aw = w]`, `[pw = w]`, `[fw = w]`, `[iw = w]` | `weights = "w", weight_type = "aw"` (or `"pw"`, `"fw"`, `"iw"`) |
+| `vce(cluster village)` | `vce = "cluster", cluster = "village"` or `vce = "cluster village"` |
+| `covariates(x i.district)` | `covariates = c("x", "i.district")` |
+| `rowlabtext("y1 Label 1 @@ y2 Label 2")` | the same string, or `rowlabtext = c(y1 = "Label 1", y2 = "Label 2")` |
+| `r(ieddtabResults)` | `res$ieddtabResults` |
+
+## Data
+
+The examples use a few variables that the validation do-file adds to the
+panel: integer weights, non-integer importance weights, a covariate with
+missing values, an outcome without a variable label and a cluster
+identifier with missing values.
+
+```{r}
+emit(sbs(paste0("ie_load panel\n", prep_stata), prep_r))
+```
+
+## Example 1: default table
+
+The automatic note below the table describes the sample and the
+significance levels. Income has missing values, so its row has fewer
+observations than the other two.
+
+```{r}
+ddtab_case("basic",
+  'ieddtab income consumption has_phone, ///
+  time(round) treatment(tmt) savetex("did.tex")',
+  'ieddtab(d, c("income", "consumption", "has_phone"),
+        time = "round", treatment = "tmt",
+        savetex = "did.tex")')
+```
+
+## Example 2: covariates, robust errors and standard deviations
+
+With `errortype = "sd"` each error is the standard error multiplied by the
+square root of the number of observations in that estimation. The
+covariate `hhsize` has missing values, which removes those households from
+every statistic in the row.
+
+```{r}
+ddtab_case("robust_cov",
+  'ieddtab income consumption, time(round) ///
+  treatment(tmt) covariates(hhsize i.district) ///
+  vce(robust) errortype(sd) rowlabtype(varlab) ///
+  starlevels(.05 .01 .001) savetex("did.tex")',
+  'ieddtab(d, c("income", "consumption"),
+        time = "round", treatment = "tmt",
+        covariates = c("hhsize", "i.district"),
+        vce = "robust", errortype = "sd",
+        rowlabtype = "varlab",
+        starlevels = c(.05, .01, .001),
+        savetex = "did.tex")')
+```
+
+## Example 3: clustered errors with one row of observations
+
+With `onerow = TRUE` the LaTeX table shows the numbers of observations and
+clusters once, below the last outcome. This requires the same numbers for
+every outcome.
+
+```{r}
+ddtab_case("cluster_onerow",
+  'ieddtab consumption has_phone, time(round) ///
+  treatment(tmt) vce(cluster village) onerow ///
+  rowlabtext("consumption Consumption (USD) @@ has_phone Has a phone & more") ///
+  savetex("did.tex")',
+  'ieddtab(d, c("consumption", "has_phone"),
+        time = "round", treatment = "tmt",
+        vce = "cluster village", onerow = TRUE,
+        rowlabtext = c(
+          consumption = "Consumption (USD)",
+          has_phone = "Has a phone & more"),
+        savetex = "did.tex")')
+```
+
+## Example 4: missing cluster identifiers
+
+Observations without a cluster identifier are dropped from the regression
+and therefore from every statistic in the row.
+
+```{r}
+ddtab_case("cluster",
+  'ieddtab income consumption, time(round) ///
+  treatment(tmt) vce(cluster village_m) ///
+  covariates(hhsize) savetex("did.tex")',
+  'ieddtab(d, c("income", "consumption"),
+        time = "round", treatment = "tmt",
+        vce = "cluster", cluster = "village_m",
+        covariates = "hhsize",
+        savetex = "did.tex")')
+```
+
+## Example 5: analytic and probability weights
+
+```{r}
+ddtab_case("aweight",
+  'ieddtab income consumption [aw = wt], ///
+  time(round) treatment(tmt) vce(robust) ///
+  format(%12.3fc) savetex("did.tex")',
+  'ieddtab(d, c("income", "consumption"),
+        time = "round", treatment = "tmt",
+        weights = "wt", weight_type = "aw",
+        vce = "robust", format = "%12.3fc",
+        savetex = "did.tex")')
+ddtab_case("pweight",
+  'ieddtab income consumption has_phone ///
+  [pw = wt], time(round) treatment(tmt) ///
+  vce(cluster village) errortype(sd) ///
+  savetex("did.tex")',
+  'ieddtab(d, c("income", "consumption", "has_phone"),
+        time = "round", treatment = "tmt",
+        weights = "wt", weight_type = "pw",
+        vce = "cluster village", errortype = "sd",
+        savetex = "did.tex")')
+```
+
+## Example 6: frequency and importance weights
+
+With frequency weights the numbers of observations are sums of weights.
+With importance weights, Stata's `mean` reports the sum of the weights
+without rounding as the number of observations of a group mean, and the
+table shows it rounded to an integer; `ieddtab()` stores the same values.
+
+```{r}
+ddtab_case("fweight",
+  'ieddtab income consumption [fw = wt], ///
+  time(round) treatment(tmt) savetex("did.tex")',
+  'ieddtab(d, c("income", "consumption"),
+        time = "round", treatment = "tmt",
+        weights = "wt", weight_type = "fw",
+        savetex = "did.tex")')
+ddtab_case("iweight",
+  'ieddtab income consumption [iw = iwt], ///
+  time(round) treatment(tmt) covariates(hhsize) ///
+  savetex("did.tex")',
+  'ieddtab(d, c("income", "consumption"),
+        time = "round", treatment = "tmt",
+        weights = "iwt", weight_type = "iw",
+        covariates = "hhsize",
+        savetex = "did.tex")')
+```
+
+## Example 7: hidden errors, a sample restriction and a LaTeX document
+
+```{r}
+ddtab_case("errhide_doc",
+  'ieddtab consumption has_phone if district <= 4, ///
+  time(round) treatment(tmt) errortype(errhide) ///
+  onerow stardrop nonumbers texdocument ///
+  texcaption("DiD 50% sample_A") texlabel(tab:did) ///
+  texnotewidth(1.2) texvspace(2ex) ///
+  addnotes("Districts 1 to 4 only.") ///
+  savetex("did.tex")',
+  'ieddtab(d, c("consumption", "has_phone"),
+        time = "round", treatment = "tmt",
+        subset = district <= 4,
+        errortype = "errhide", onerow = TRUE,
+        stardrop = TRUE, nonumbers = TRUE,
+        texdocument = TRUE,
+        texcaption = "DiD 50% sample_A",
+        texlabel = "tab:did", texnotewidth = 1.2,
+        texvspace = "2ex",
+        addnotes = "Districts 1 to 4 only.",
+        savetex = "did.tex")')
+```
+
+The LaTeX file of this example, as written by each program:
+
+```{r}
+tex_path <- tempfile(fileext = ".tex")
+invisible(suppressMessages(ieddtab(d, c("consumption", "has_phone"), time = "round",
+  treatment = "tmt", subset = district <= 4, errortype = "errhide", onerow = TRUE,
+  stardrop = TRUE, nonumbers = TRUE, texdocument = TRUE,
+  texcaption = "DiD 50% sample_A", texlabel = "tab:did", texnotewidth = 1.2,
+  texvspace = "2ex", addnotes = "Districts 1 to 4 only.", savetex = tex_path)))
+emit(paste0("<div class='sbs'>",
+  "<div class='sbs-col stata'><div class='sbs-title'>Stata</div>",
+  pre_html(readLines(ref_file("ieddtab_errhide_doc.tex"), warn = FALSE)), "</div>",
+  "<div class='sbs-col r'><div class='sbs-title'>R</div>",
+  pre_html(readLines(tex_path, warn = FALSE)), "</div></div>"))
+```
+
+## Example 8: hidden errors with all rows of observations
+
+With `errortype = "errhide"` and without `onerow`, Stata declares six
+columns in the LaTeX `tabular` environment but writes eleven cells per row,
+so the file does not compile as intended. `ieddtab()` writes the same file.
+
+```{r}
+ddtab_case("errhide",
+  'ieddtab income consumption, time(round) ///
+  treatment(tmt) errortype(ERRHIDE) ///
+  vce(cluster village) savetex("did.tex")',
+  'ieddtab(d, c("income", "consumption"),
+        time = "round", treatment = "tmt",
+        errortype = "ERRHIDE",
+        vce = "cluster village",
+        savetex = "did.tex")')
+```
+
+## Example 9: no notes
+
+The Stata command stops with the error `option note() required` when
+`nonotes` is combined with `savetex()` and no `addnotes()`, because it
+passes an empty note to an option of its LaTeX writer that must not be
+empty. `ieddtab()` stops with an error in the same case. Without
+`savetex` the table is shown without a note.
+
+```{r}
+ddtab_case("nonotes",
+  'ieddtab consumption, time(round) ///
+  treatment(tmt) nonotes',
+  'ieddtab(d, "consumption",
+        time = "round", treatment = "tmt",
+        nonotes = TRUE)', tex = FALSE)
+```
+
+## Example 10: row titles and number formats
+
+With `rowlabtype = "varlab"` Stata uses the variable label as the row title
+and an empty title for a variable without a label. Stata stores the titles
+in one string separated by `@@` and splits it again when it writes the
+table. An empty title puts the split out of step, so that the following
+rows get wrong titles: in the table below both `cons_k` and `has_phone`
+are titled `@`. `ieddtab()` reproduces this. Giving every row a title with
+`rowlabtext` avoids it.
+
+```{r}
+ddtab_case("varlab_nolab",
+  'ieddtab income cons_k has_phone, time(round) ///
+  treatment(tmt) rowlabtype(varlab) format(%9.3e) ///
+  nonotes addnotes("Only a manual note.") ///
+  savetex("did.tex")',
+  'ieddtab(d, c("income", "cons_k", "has_phone"),
+        time = "round", treatment = "tmt",
+        rowlabtype = "varlab", format = "%9.3e",
+        nonotes = TRUE,
+        addnotes = "Only a manual note.",
+        savetex = "did.tex")')
+```
+
+Numbers that do not fit the width of a fixed format are shown in
+exponential notation, as Stata does; the standard deviation of the second
+difference for income below is an example.
+
+```{r}
+ddtab_case("rowlabtext",
+  'ieddtab income cons_k has_phone, time(round) ///
+  treatment(tmt) format(%9.4f) ///
+  rowlabtext("has_phone Phone_owner @@ income Income 100%") ///
+  starlevels(.2 .1 .05) vce(robust) errortype(sd) ///
+  savetex("did.tex")',
+  'ieddtab(d, c("income", "cons_k", "has_phone"),
+        time = "round", treatment = "tmt",
+        format = "%9.4f",
+        rowlabtext = "has_phone Phone_owner @@ income Income 100%",
+        starlevels = c(.2, .1, .05), vce = "robust",
+        errortype = "sd", savetex = "did.tex")')
+```
+
+## Result matrix
+
+Every statistic is also returned in a matrix with one row per outcome and
+the columns of Stata's `r(ieddtabResults)`. Statistics that do not apply,
+such as the number of clusters when errors are not clustered, are `NA`. The
+second difference for income from Example 4, with its standard error,
+significance stars, number of observations and number of clusters, is:
+
+```{r, echo = TRUE}
+res <- ieddtab(d, c("income", "consumption"), time = "round", treatment = "tmt",
+               vce = "cluster", cluster = "village_m", covariates = "hhsize")
+res$ieddtabResults["income", c("2D", "2D_err", "2D_stars", "2D_N", "2D_clus")]
+```
+
+The Stata equivalent is `matrix list r(ieddtabResults)`, which lists the
+same 31 columns for each outcome.

@@ -11,3 +11,5 @@
 ^validation$
 ^AGENTS\.md$
 ^CLAUDE\.md$
+^inst/validation/do/.*\.log$
+^inst/validation/run_stata\.sh$

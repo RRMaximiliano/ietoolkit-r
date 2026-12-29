@@ -1,0 +1,207 @@
+---
+title: "iekdensity: kernel densities by treatment arm"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+source("_sbs.R")
+
+# Run one validation case: show the Stata and R code side by side with the
+# graph each draws, then compare the densities, bandwidths, statistic lines,
+# treatment effects and note with the values Stata computed.
+kd_case <- function(case, stata, r) {
+  png_file <- tempfile(fileext = ".png")
+  grDevices::png(png_file, width = 800, height = 581, res = 100)
+  res <- eval(parse(text = r))
+  grDevices::dev.off()
+
+  s <- utils::read.csv(ref_file(paste0("iekdensity_", case, "_dens.csv")))
+  rel <- function(a, b) abs(a - b) / pmax(abs(b), 1e-300)
+  same_grid <- nrow(s) == nrow(res$densities) &&
+    identical(as.numeric(res$densities$group), as.numeric(s$group))
+  diffs <- if (same_grid) c(rel(res$densities$x, s$x), rel(res$densities$density, s$density)) else Inf
+  bw <- unique(s[c("group", "bwidth")])
+  diffs <- c(diffs, rel(res$bandwidths$bwidth, bw$bwidth))
+  n_cmp <- 2L * nrow(s) + nrow(bw)
+  parts <- paste0("The density at each of the ", nrow(s), " evaluation points (",
+                  nrow(s) / nrow(bw), " per arm), the location of each point, the ",
+                  nrow(bw), " bandwidths")
+  if (!is.null(res$stats)) {
+    st <- utils::read.csv(ref_file(paste0("iekdensity_", case, "_stats.csv")))
+    diffs <- c(diffs, rel(res$stats$value, st[[res$stats$stat[1]]]))
+    n_cmp <- n_cmp + nrow(st)
+    parts <- paste0(parts, ", the ", nrow(st), " statistic lines")
+  }
+  note_ok <- TRUE
+  s_out <- img_html(ref_file(paste0("iekdensity_", case, ".png")), "Stata graph")
+  r_out <- img_html(png_file, "R graph")
+  if (!is.null(res$effect)) {
+    e <- utils::read.csv(ref_file(paste0("iekdensity_", case, "_effect.csv")), na.strings = ".")
+    e <- e[!grepl("^0b[.]|^_cons$", e$term), ]
+    diffs <- c(diffs, rel(res$effect$beta, e$b), rel(res$effect$se, e$se),
+               rel(res$effect$pvalue, e$p), rel(res$N, e$N[1]))
+    n_cmp <- n_cmp + 3L * nrow(e) + 1L
+    s_note <- readLines(ref_file(paste0("iekdensity_", case, "_note.txt")))
+    note_ok <- identical(res$note, s_note)
+    parts <- paste0(parts, if (nrow(e) == 1L)
+      ", the treatment effect with its standard error and p-value, and N" else
+      paste0(", the ", nrow(e), " treatment effects with their standard errors and ",
+             "p-values, and N"))
+    s_out <- paste0(s_out, pre_html(s_note))
+    r_out <- paste0(r_out, pre_html(res$note))
+  }
+  md <- max(diffs)
+  ok <- same_grid && md < 1e-8 && note_ok
+  detail <- paste0(parts, " were compared (", n_cmp, " numbers); the largest relative difference is ",
+                   fmt_diff(md), if (!is.null(res$effect))
+                     paste0("; the text of the note is ", if (note_ok) "identical" else "different"),
+                   ". The two images come from different graphics systems and are ",
+                   "similar but not pixel-identical.")
+  emit(sbs(stata, r, s_out, r_out), check_html(ok, detail))
+}
+```
+
+`iekdensity()` draws the kernel density of an outcome for each treatment arm
+in one graph. It can add a vertical line at a statistic of each arm, such as
+the mean or the median, and a note with the treatment effect estimated by a
+regression of the outcome on the treatment, with fixed effects and robust or
+clustered standard errors. The function reproduces the numbers of the Stata
+command `iekdensity` (ietoolkit 7.5) and draws a graph with the same layout in
+base R graphics.
+
+Each example below shows the Stata call on the left and the equivalent R call
+on the right, each with its graph. The Stata graphs are the files Stata wrote
+when the validation do-file ran; the R graphs are drawn when this page is
+built. The green box under each example reports the comparison of every
+number the graph is built from: the densities at each evaluation point, the
+bandwidths, the statistic lines, and the treatment effects. Both languages
+read the same file, `inst/extdata/ie_sample.csv`.
+
+## How the densities are computed
+
+`iekdensity` draws each arm with Stata's `twoway kdensity`, and
+`iekdensity()` computes the same estimate. The density is evaluated at 300
+equally spaced points from the smallest to the largest value of the outcome
+in the arm. The default kernel is Stata's Epanechnikov kernel,
+$K(z) = \tfrac{3}{4}(1 - z^2/5)/\sqrt{5}$ for $|z| < \sqrt{5}$. R's
+`density(kernel = "epanechnikov")` uses the same kernel, but it approximates
+the estimate on a binned grid and chooses its bandwidth and evaluation points
+differently, so its values differ from Stata's. The default bandwidth is
+$0.9 \min(s, \mathrm{IQR}/1.349) / N^{1/5}$, where the standard deviation
+$s$, the interquartile range and $N$ come from Stata's `summarize, detail`,
+whose percentiles follow Stata's own definition. The statistic lines use the
+unweighted `summarize, detail` of each arm, also when the densities are
+weighted.
+
+## Argument names
+
+| Stata | R |
+|---|---|
+| `iekdensity y, by(tmt)` | `iekdensity(data, "y", by = "tmt")` |
+| `if district <= 4` | `subset = district <= 4` |
+| `[aw = w]`, `[fw = w]` | `weights = "w", weight_type = "aw"` (or `"fw"`) |
+| `stat(p50)` | `stat = "p50"` or `stat = "median"` |
+| `effect control(0) absorb(district)` | `effect = TRUE, control = 0, absorb = "district"` |
+| `regressionoptions(vce(cluster village))` | `regressionoptions = "vce(cluster village)"` |
+| `kdensityoptions(kernel(epan2) n(100))` | `kdensityoptions = "kernel(epan2) n(100)"` |
+| `color(navy maroon)` | `color = c("navy", "maroon")` |
+| twoway options such as `xtitle()` | graphical arguments such as `xlab = "..."` |
+
+## Example 1: two arms
+
+```{r}
+kd_case("binary",
+  'iekdensity consumption, by(tmt)',
+  'iekdensity(ie_sample, "consumption", by = "tmt")')
+```
+
+## Example 2: three arms with the mean of each arm
+
+```{r}
+kd_case("multi_mean",
+  'iekdensity consumption, by(treatment) stat(mean)',
+  'iekdensity(ie_sample, "consumption",
+           by = "treatment", stat = "mean")')
+```
+
+## Example 3: the treatment effect with fixed effects and clustered errors
+
+The treatment effect comes from `areg consumption tmt, absorb(district)
+vce(cluster village)`. The R code runs the same regression with district
+indicators, which gives the same coefficient and the same clustered standard
+error, and tests it with `G - 1 = 59` degrees of freedom.
+
+```{r}
+kd_case("binary_effect",
+  'iekdensity consumption, by(tmt) stat(p50) ///
+  effect absorb(district) ///
+  regressionoptions(vce(cluster village))',
+  'iekdensity(ie_sample, "consumption", by = "tmt",
+           stat = "median", effect = TRUE,
+           absorb = "district",
+           regressionoptions = "vce(cluster village)")')
+```
+
+## Example 4: three arms against a control arm
+
+With more than two arms, `control` names the control arm and the note
+reports one effect per treatment arm. As in Stata, the note numbers the
+treatment arms 1, 2, ... in the order of their codes.
+
+```{r}
+kd_case("multi_effect",
+  'iekdensity consumption, by(treatment) ///
+  stat(p50) effect control(0) ///
+  absorb(district) ///
+  regressionoptions(cluster(village))',
+  'iekdensity(ie_sample, "consumption",
+           by = "treatment", stat = "p50",
+           effect = TRUE, control = 0,
+           absorb = "district",
+           regressionoptions = "cluster(village)")')
+```
+
+## Example 5: weights, a sample restriction, kernel options and styles
+
+```{r}
+kd_case("weights",
+  'iekdensity income [aw = sample_wt] ///
+  if district <= 4, by(tmt) stat(mean) ///
+  statstyle(lpattern(solid) lwidth(thick)) ///
+  color(eltblue edkblue) effect ///
+  effectformat(%9.2f) regressionoptions(robust) ///
+  kdensityoptions(kernel(gaussian) n(100))',
+  'iekdensity(ie_sample, "income", by = "tmt",
+           subset = district <= 4,
+           weights = "sample_wt", weight_type = "aw",
+           stat = "mean",
+           statstyle = "lpattern(solid) lwidth(thick)",
+           color = c("eltblue", "edkblue"),
+           effect = TRUE, effectformat = "%9.2f",
+           regressionoptions = "robust",
+           kdensityoptions = "kernel(gaussian) n(100)")')
+```
+
+## Returned values
+
+`iekdensity()` returns the numbers behind the graph: the densities, the
+bandwidths, the statistic of each arm and the treatment effects.
+
+```{r, echo = TRUE}
+res <- iekdensity(ie_sample, "consumption", by = "treatment", stat = "p50",
+                  effect = TRUE, control = 0, absorb = "district",
+                  regressionoptions = "vce(cluster village)",
+                  save = tempfile(fileext = ".png"))
+res$bandwidths
+res$stats
+res$effect
+```
+
+## Options not supported
+
+Stata's twoway options take Stata graph syntax, which R cannot parse; in R,
+graphical arguments such as `xlim`, `main` or `xlab` are passed through `...`.
+`kdensityoptions` accepts the kernel, the bandwidth and the number of points;
+line options are ignored with a warning. `regressionoptions` accepts robust
+and clustered standard errors. Importance weights are not accepted, because
+Stata's `twoway kdensity` does not accept them either.

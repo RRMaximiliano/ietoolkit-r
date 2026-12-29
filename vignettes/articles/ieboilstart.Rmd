@@ -1,0 +1,183 @@
+---
+title: "ieboilstart and ietoolkit: session settings and versions"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+source("_sbs.R")
+
+rc_of <- function(expr) {
+  tryCatch({
+    res <- suppressMessages(expr)
+    res$restore()
+    0L
+  }, ietoolkit_error = function(e) e$rc)
+}
+```
+
+The Stata command `ieboilstart` is placed at the top of a project's master
+do-file. It reduces the risk that the same code gives different results on
+different computers or in future versions of Stata: it sets the Stata
+version that commands run as, harmonises memory and other settings, and can
+restrict the user-written commands to those in the project's own ado-folder.
+`ieboilstart()` follows the same purpose in R. Many Stata settings have no
+counterpart in R, and R has no command that makes it behave as an older
+version, so this page describes how each setting is translated and compares
+with Stata only the returned values and the error cases.
+
+## Version control
+
+Stata's `version` command makes later Stata versions behave as an older
+one, including its random number generator. A user-written command cannot
+set the version for the rest of a do-file, so `ieboilstart` returns the line
+`version 15.1` in `r(version)` and the user runs it on the next line.
+
+R cannot run as an older version. What it can do, and what matters most for
+reproducible randomisation, is use the random number generator of an older
+version: `RNGversion("4.1")` sets the generator, the normal generator and
+the sampling method that R 4.1 used. `ieboilstart()` does three things with
+`versionnumber`:
+
+1. It checks that `versionnumber` is a valid R version between 3.6.0 and the
+   running version. A running version older than `versionnumber` is an
+   error, because the project code may use features added since. Versions
+   before 3.6.0 are not allowed because they sampled with a biased method.
+2. It calls `RNGversion(versionnumber)`. Because an R function may change the
+   session's settings, there is no line to run afterwards. The returned
+   element `version` holds the call, and `eval(res$version)` applies it
+   again, as `` `r(version)' `` does in Stata.
+3. It prints a reminder to call `set.seed()` after `ieboilstart()`, because
+   setting the generator re-initialises the random number stream.
+
+```{r}
+ref <- utils::read.csv(ref_file("ieboilstart_return.csv"), colClasses = "character")
+res <- suppressMessages(ieboilstart("4.1"))
+r_out <- c(paste0("res$version: ", deparse(res$version)),
+           paste0("RNGkind(): ", paste(RNGkind(), collapse = ", ")),
+           "set.seed(20261228); sample(10, 3):",
+           { set.seed(20261228); paste(sample(10, 3), collapse = " ") })
+res$restore()
+s_out <- c(paste0("r(version): ", ref$value[ref$case == "15.1"]))
+ok <- all(unique(ref$name) %in% names(res)) && identical(res$version, quote(RNGversion("4.1")))
+emit(sbs('ieboilstart, versionnumber(15.1)
+`r(version)\'',
+'res <- ieboilstart("4.1")
+set.seed(20261228)
+sample(10, 3)',
+  pre_html(s_out), pre_html(r_out)),
+  check_html(ok, paste0("Stata returns one value, r(version), in ", nrow(ref),
+                        " validation calls; R returns it as res$version, the call that sets ",
+                        "the version.")))
+```
+
+## Settings
+
+The table lists every setting Stata's `ieboilstart` applies and what
+`ieboilstart()` does in R.
+
+| Stata setting | R counterpart | Reason |
+|---|---|---|
+| `version` | `RNGversion(versionnumber)` and the version check | Reproducible random numbers across R versions. |
+| `set varabbrev off` | `options(warnPartialMatchDollar = TRUE, warnPartialMatchAttr = TRUE)` | R warns when `x$ab` or `attr(x, "ab")` silently matches a longer name, as an abbreviated variable name does in Stata. |
+| `adopath("path", strict)` | `adopath = "path", strict = TRUE`: `.libPaths("path")` | Only packages in the project library (and R's base packages) can be loaded, and `install.packages()` installs there. |
+| `adopath("path", nostrict)` | `adopath = "path", strict = FALSE`: the project library is added first | Packages in the project library take precedence. |
+| `set more off` | `options(warn = 1)` as a setting of the code flow | R never pauses output. With `warn = 1`, warnings are printed when they occur, so a log shows them next to the line that caused them. |
+| `pause on` | no R counterpart | `browser()` is always available. |
+| `set type float` | no R counterpart | R stores every non-integer number as a double. |
+| `set maxvar`, `set matsize` | no R counterpart | R has no limit on the number of variables or on matrix size. |
+| `set niceness`, `min_memory`, `max_memory`, `segmentsize` | no R counterpart | The operating system manages R's memory. |
+| `clear all` | not applied | A function should not delete the user's objects. Run the master script in a new R session instead, for example with `Rscript`. |
+| `, permanently` (default) and `nopermanently` | not applied | Settings last for the session only. The R counterpart of a permanent setting is the user's `.Rprofile`, which a package should not edit. |
+| `quietly`, `veryquietly` | `quietly = TRUE`, `veryquietly = TRUE` | The same output control. |
+
+`ieboilstart()` also sets options that a user's `.Rprofile` can change and
+that change results or output files. It sets them to R's defaults:
+`contrasts` and `na.action` change regression estimates through the coding
+of factors and the handling of missing values; `digits`, `scipen` and
+`OutDec` change how numbers are printed and formatted, and therefore
+numbers written to output files. `stringsAsFactors` is not set, because
+`data.frame()` and `read.table()` default to `FALSE` since R 4.0.0 and the
+option is deprecated.
+
+The returned list holds each setting with its new and previous value, and a
+function that restores the previous state:
+
+```{r, echo = TRUE, results = "asis"}
+res <- ieboilstart("4.1", quietly = TRUE)
+knitr::kable(res$settings)
+res$restore()
+```
+
+## Errors
+
+`ieboilstart()` stops with an error where Stata's `ieboilstart` does, for
+the options that have an R counterpart. The R error carries Stata's return
+code in its field `rc`. Stata's version list is a fixed list of Stata
+versions; R's allowed versions are the R versions from 3.6.0 to the running
+version, so the version cases use R version numbers.
+
+```{r}
+ref <- utils::read.csv(ref_file("ieboilstart_errors.csv"), colClasses = c("character", "integer"))
+td <- tempfile("lib")
+dir.create(td)
+newer <- paste0(getRversion()$major + 1, ".0")
+cases <- list(
+  version_too_old = c("versionnumber(11)", 'ieboilstart("3.5.0")'),
+  version_not_listed = c("versionnumber(16)", 'ieboilstart("4")'),
+  version_malformed = c("versionnumber(abc)", 'ieboilstart("abc")'),
+  version_too_new = c("versionnumber(99.0)", paste0('ieboilstart("', newer, '")')),
+  adopath_no_suboption = c('adopath("path")', 'ieboilstart("4.1", adopath = td)'),
+  adopath_bad_suboption = c('adopath("path", sloppy)',
+                            'ieboilstart("4.1", adopath = td, strict = "sloppy")'),
+  adopath_no_folder = c('adopath("no/such/folder", strict)',
+                        'ieboilstart("4.1", adopath = file.path(td, "no"), strict = TRUE)')
+)
+have_r <- ref$case[ref$case %in% names(cases)]
+r_rc <- vapply(have_r, function(k) rc_of(eval(parse(text = cases[[k]][2]))), integer(1))
+s_rc <- ref$rc[match(have_r, ref$case)]
+tab <- rbind(c("Stata", "R", "Stata return code", "R return code"),
+             cbind(vapply(have_r, function(k) cases[[k]][1], character(1)),
+                   vapply(have_r, function(k) gsub("td", "\"path\"", cases[[k]][2]), character(1)),
+                   s_rc, r_rc))
+no_r <- setdiff(ref$case, have_r)
+ok <- identical(unname(r_rc), s_rc)
+emit(table_html(tab, header_rows = 1L),
+     check_html(ok, paste0(length(have_r), " error cases compared; return codes ",
+                           if (ok) "identical" else "differ", ".")))
+```
+
+The other `r length(no_r)` Stata error cases concern options that do not
+exist in R (`maxvar()`, `matsize()`, their combination with `noclear`, and
+the deprecated `setmem()`); R rejects these arguments as unused.
+
+## ietoolkit
+
+`ietoolkit()` prints and returns the version of this R package and the
+version of the Stata package it ports. It also returns the lists of Stata
+versions and `.dta` versions that the Stata commands accept, which
+`iesave()` uses to validate its argument `version`.
+
+```{r}
+ref <- utils::read.csv(ref_file("ieboilstart_ietoolkit.csv"), colClasses = "character")
+ref <- stats::setNames(ref$value, ref$name)
+msgs <- character(0)
+v <- withCallingHandlers(ietoolkit(), message = function(m) {
+  msgs <<- c(msgs, trimws(conditionMessage(m)))
+  invokeRestart("muffleMessage")
+})
+s_out <- c(paste0("r(version)     : ", ref[["version"]]),
+           paste0("r(versiondate) : ", ref[["versiondate"]]),
+           paste0("r(dta_target_versions) : ", ref[["dta_target_versions"]]))
+r_out <- c(msgs, paste0("v$stata_version     : ", v$stata_version),
+           paste0("v$stata_versiondate : ", v$stata_versiondate),
+           paste0("v$dta_target_versions : ", paste(v$dta_target_versions, collapse = " ")))
+ok <- identical(v$stata_version, as.numeric(ref[["version"]])) &&
+  identical(v$stata_versiondate, ref[["versiondate"]]) &&
+  identical(v$stata_target_versions, strsplit(ref[["stata_target_versions"]], " ")[[1]]) &&
+  identical(v$dta_target_versions, strsplit(ref[["dta_target_versions"]], " ")[[1]])
+emit(sbs("ietoolkit\nreturn list", "v <- ietoolkit()", pre_html(s_out), pre_html(r_out)),
+     check_html(ok, paste0("The ported version, its release date and the ",
+                           length(v$stata_target_versions), " Stata versions and ",
+                           length(v$dta_target_versions),
+                           " .dta versions allowed are identical to Stata's r().")))
+```

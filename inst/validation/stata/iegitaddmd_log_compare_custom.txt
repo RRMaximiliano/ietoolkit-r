@@ -1,0 +1,6 @@
+File [<root>/hidden/placeholder.txt] created.
+File [<root>/output/tables/placeholder.txt] created.
+File [<root>/output/figures/placeholder.txt] created.
+File [<root>/docs/placeholder.txt] created.
+File [<root>/skipme/empty/placeholder.txt] created.
+File [<root>/data/raw/placeholder.txt] created.

@@ -1,0 +1,5 @@
+DataWork/
+DataWork/Project_MasterDofile.do
+DataWork/global_setup.do
+DataWork/EncryptedData/
+DataWork/MasterData/

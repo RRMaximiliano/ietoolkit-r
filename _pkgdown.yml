@@ -1,0 +1,90 @@
+url: https://rrmaximiliano.github.io/ietoolkit-r/
+
+template:
+  bootstrap: 5
+  bootswatch: flatly
+  bslib:
+    primary: "#1a5f91"
+    base_font: {google: "Source Sans 3"}
+    code_font: {google: "Source Code Pro"}
+
+home:
+  title: "ietoolkit for R: the DIME impact evaluation toolkit, ported from Stata"
+
+navbar:
+  structure:
+    left: [reference, stata, validation, news]
+    right: [search, github]
+  components:
+    stata:
+      text: Stata vs R
+      menu:
+      - text: "Analysis"
+      - text: "iebaltab: balance tables"
+        href: articles/iebaltab.html
+      - text: "ieddtab: difference-in-differences tables"
+        href: articles/ieddtab.html
+      - text: "iematch: matching on one variable"
+        href: articles/iematch.html
+      - text: "iegraph: treatment effect graphs"
+        href: articles/iegraph.html
+      - text: "iekdensity: densities by treatment arm"
+        href: articles/iekdensity.html
+      - text: -------
+      - text: "Data management"
+      - text: "iedropone: guarded drops"
+        href: articles/iedropone.html
+      - text: "iesave: guarded saves and reports"
+        href: articles/iesave.html
+      - text: -------
+      - text: "Project set-up"
+      - text: "ieboilstart: session set-up"
+        href: articles/ieboilstart.html
+      - text: "iefolder: DIME project folders"
+        href: articles/iefolder.html
+      - text: "iegitaddmd: placeholders for empty folders"
+        href: articles/iegitaddmd.html
+    validation:
+      text: Validation
+      href: articles/validation.html
+
+articles:
+- title: Stata vs R
+  navbar: ~
+  contents:
+  - articles/iebaltab
+  - articles/ieddtab
+  - articles/iematch
+  - articles/iegraph
+  - articles/iekdensity
+  - articles/iedropone
+  - articles/iesave
+  - articles/ieboilstart
+  - articles/iefolder
+  - articles/iegitaddmd
+- title: Validation
+  contents:
+  - articles/validation
+
+reference:
+- title: Analysis
+  contents:
+  - iebaltab
+  - starts_with("ieddtab")
+  - starts_with("iematch")
+  - starts_with("iegraph")
+  - starts_with("iekdensity")
+- title: Data management
+  contents:
+  - starts_with("iedropone")
+  - starts_with("iesave")
+- title: Project set-up
+  contents:
+  - starts_with("ieboilstart")
+  - starts_with("iefolder")
+  - starts_with("iegitaddmd")
+  - ietoolkit
+- title: Example data
+  contents:
+  - ie_sample
+  - ie_panel

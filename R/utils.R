@@ -26,7 +26,7 @@ stata_format <- function(x, fmt = "%9.3f", missing = ".") {
     if (spec$type == "f") {
       s <- vapply(v, stata_f, character(1), w = spec$w, d = spec$d, comma = spec$comma)
     } else if (spec$type == "e") {
-      s <- formatC(v, format = "e", digits = spec$d)
+      s <- vapply(v, stata_e, character(1), w = spec$w, d = spec$d)
     } else {
       s <- stata_g(v, spec$w, spec$d, big)
     }
@@ -47,6 +47,21 @@ stata_f <- function(z, w, d, comma) {
   need <- intlen + if (d > 0) 1L + d else 0L
   if (need <= W) return(formatC(z, format = "f", digits = d))
   formatC(z, format = "e", digits = if (d == 0L) W - 7L else min(d, W - 7L))
+}
+
+#' One number in Stata's exponential format
+#'
+#' Stata shows at most `max(w, 8) - 7` decimals (one fewer when the exponent
+#' has three digits), whatever `d` asks for.
+#' @noRd
+stata_e <- function(z, w, d) {
+  W <- max(w, 8L)
+  dec <- min(d, W - 7L)
+  s <- formatC(z, format = "e", digits = max(dec, 0L))
+  if (abs(z) >= 1e100 || (abs(z) > 0 && abs(z) < 1e-99)) {
+    s <- formatC(z, format = "e", digits = max(min(d, W - 8L), 0L))
+  }
+  s
 }
 
 #' Approximate Stata's general (%g) format

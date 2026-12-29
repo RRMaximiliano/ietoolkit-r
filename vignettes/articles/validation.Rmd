@@ -1,0 +1,83 @@
+---
+title: "Validation against Stata"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+library(ietoolkit)
+```
+
+Every command in this package is checked against the Stata package
+`ietoolkit` 7.5 running in Stata 19.5. The checks work in three steps.
+
+1. Validation do-files in `inst/validation/do/` run each Stata command on
+   the simulated datasets that ship with the package and write Stata's
+   results to `inst/validation/stata/`: result matrices with full numeric
+   precision and with Stata's extended missing codes, the exported CSV,
+   Excel and LaTeX tables, the datasets a command creates, the folder trees
+   it writes, and the graphs it draws. The script
+   `inst/validation/run_stata.sh` regenerates these files.
+2. The test suite in `tests/testthat/` runs the same specifications in R and
+   compares the results with Stata's files: statistics must agree to a
+   relative difference of 1e-8, missing-value codes and exported tables must
+   be identical, and created datasets and folder trees must match row by
+   row and file by file. Graphs are compared through the numbers they plot.
+3. This page runs that test suite when the website is built, so the table
+   below shows the result for the version of the code that produced the
+   site.
+
+Stata is not available on the machines that build the site, so step 1 runs
+on a computer with a Stata licence and its outputs are committed to the
+repository. Steps 2 and 3 need only R.
+
+```{r results}
+test_path <- file.path("..", "..", "tests", "testthat")
+res <- testthat::test_dir(test_path, reporter = testthat::SilentReporter$new(),
+                          package = "ietoolkit", load_package = "installed",
+                          stop_on_failure = FALSE, stop_on_warning = FALSE)
+df <- as.data.frame(res)
+df$command <- sub("^test-(.*)[.]R$", "\\1", df$file)
+agg <- do.call(rbind, lapply(split(df, df$command), function(x) {
+  data.frame(command = x$command[1], tests = nrow(x), checks = sum(x$nb),
+             failed = sum(x$failed), errors = sum(x$error), skipped = sum(x$skipped))
+}))
+agg$status <- ifelse(agg$failed == 0 & agg$errors == 0,
+                     "<span style='color:#2e7d32'>&#10004; pass</span>",
+                     "<span style='color:#c62828'>&#10008; fail</span>")
+links <- paste0("<a href='", agg$command, ".html'><code>", agg$command, "</code></a>")
+has_article <- file.exists(paste0(agg$command, ".Rmd"))
+agg$command <- ifelse(has_article, links, paste0("<code>", agg$command, "</code>"))
+names(agg) <- c("Command", "Tests", "Expectations", "Failed", "Errors", "Skipped", "Status")
+knitr::kable(agg, row.names = FALSE, escape = FALSE, align = "lrrrrrl")
+```
+
+```{r total, results = "asis"}
+cat(sprintf("In total, %d expectations in %d tests were run on %s with R %s; %d failed.",
+            sum(df$nb), nrow(df), format(Sys.Date(), "%d %B %Y"),
+            getRversion(), sum(df$failed) + sum(df$error)))
+```
+
+## What can and cannot be identical
+
+Point estimates, standard errors, test statistics, p-values and observation
+counts are computed by the same formulas as Stata's `regress` and `test`,
+including Stata's small-sample corrections for robust and clustered
+variances and its treatment of each weight type, so they agree to rounding
+error (typically below 1e-12). Displayed numbers follow Stata's display
+formats, including the switch to exponential notation when a number does
+not fit the column width.
+
+A few outputs cannot be identical by construction, and the comparisons
+exclude them explicitly:
+
+- the echo of the command as the user typed it, which `iebaltab` and other
+  commands write into table notes and file headers;
+- comment lines that name the program that wrote a file;
+- dates, times and user names written into generated files;
+- statistics that depend on random draws, such as bootstrap standard
+  errors, because R and Stata use different random number generators;
+- quantities specific to Stata with no R counterpart, such as the data
+  signature computed by Stata's `datasignature`.
+
+Graphs drawn with base R graphics follow the layout of the Stata graphs but
+are not pixel-identical; the articles show both versions next to each other.

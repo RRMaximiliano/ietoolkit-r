@@ -1,0 +1,186 @@
+---
+title: "iedropone: drop observations with a check on how many"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+source("_sbs.R")
+
+# Run one case: show the Stata and R code with what each keeps, then compare
+# the households that remain.
+drop_case <- function(case, stata, r) {
+  msgs <- character(0)
+  res <- withCallingHandlers(eval(parse(text = r)), message = function(m) {
+    msgs <<- c(msgs, conditionMessage(m))
+    invokeRestart("muffleMessage")
+  })
+  kept <- utils::read.csv(ref_file(paste0("iedropone_", case, ".csv")))$hhid
+  s_out <- paste0(nrow(ie_sample) - length(kept), " observation",
+                  if (nrow(ie_sample) - length(kept) == 1) " was" else "s were",
+                  " dropped\n", length(kept), " households remain")
+  r_out <- paste0(paste(trimws(msgs), collapse = "\n"), "\n", nrow(res),
+                  " households remain")
+  ok <- identical(as.integer(res$hhid), as.integer(kept))
+  emit(sbs(stata, r, pre_html(s_out), pre_html(r_out)),
+       check_html(ok, paste0("The ", length(kept), " households that remain are ",
+                             if (ok) "identical" else "different",
+                             " (compared on hhid, in order).")))
+}
+
+rc_of <- function(expr) {
+  tryCatch({
+    suppressMessages(expr)
+    0L
+  }, ietoolkit_error = function(e) e$rc)
+}
+```
+
+`iedropone()` drops the observations that satisfy a condition, but only
+after checking that the number of observations that satisfy it is exactly
+the number expected (one by default). If more or fewer observations match,
+it stops with an error and drops nothing. A cleaning script that drops a
+known faulty observation therefore fails, instead of silently dropping
+different observations, when the raw data change. The function reproduces
+the Stata command `iedropone` (ietoolkit 7.5).
+
+Each example below shows the Stata call on the left and the R call on the
+right. The Stata results are the households that remained when the
+validation do-file ran; the R results are computed when this page is built.
+Both languages read the same file, `inst/extdata/ie_sample.csv`, with 600
+households in 60 villages.
+
+## Argument names
+
+| Stata | R |
+|---|---|
+| `iedropone if hhid == 17` | `d <- iedropone(d, hhid == 17)` |
+| `numobs(10)` | `numobs = 10` |
+| `mvar(hhid) mval(101 105 110)` | `mvar = "hhid", mval = c(101, 105, 110)` |
+| `mval("North Region" South)` | `mval = c("North Region", "South")` |
+| `zerook` | `zerook = TRUE` |
+
+Stata changes the data in memory; R returns the data without the dropped
+rows, with variable and value labels kept, and reports the number of rows
+dropped in a message.
+
+## Example 1: one observation
+
+```{r}
+drop_case("single",
+  'iedropone if hhid == 17',
+  'd <- iedropone(ie_sample, hhid == 17)')
+```
+
+## Example 2: a known number of observations
+
+```{r}
+drop_case("numobs",
+  'iedropone if village == 3, numobs(10)',
+  'd <- iedropone(ie_sample, village == 3,
+               numobs = 10)')
+```
+
+## Example 3: several values of one variable
+
+With `mvar` and `mval`, the check applies to each value separately: exactly
+one household (or `numobs` households) must match the condition and each
+value. All values are checked before anything is dropped.
+
+```{r}
+drop_case("mval_num",
+  'iedropone if district == 2, ///
+  mvar(hhid) mval(101 105 110)',
+  'd <- iedropone(ie_sample, district == 2,
+               mvar = "hhid",
+               mval = c(101, 105, 110))')
+drop_case("mval_str",
+  'iedropone, mvar(district_name) ///
+  mval(Alto Bajo) numobs(100)',
+  'd <- iedropone(ie_sample,
+               mvar = "district_name",
+               mval = c("Alto", "Bajo"),
+               numobs = 100)')
+```
+
+## Example 4: no match allowed
+
+```{r}
+drop_case("zerook",
+  'iedropone if hhid == 9999, zerook',
+  'd <- iedropone(ie_sample, hhid == 9999,
+               zerook = TRUE)')
+```
+
+## Missing values
+
+Stata treats a missing number as larger than every number, so the condition
+`age > 75` is true for the 12 households with a missing age as well as for
+the one household older than 75. In R, `age > 75` is `NA` for a missing age,
+and `iedropone()` does not drop rows where the condition is `NA`, as
+`subset()` does not. To select the same households as Stata, the R condition
+must include the missing values explicitly:
+
+```{r}
+drop_case("missing",
+  'iedropone if age > 75, numobs(13)',
+  'd <- iedropone(ie_sample,
+               age > 75 | is.na(age),
+               numobs = 13)')
+```
+
+Without `is.na(age)`, the R condition matches one household, so
+`iedropone(ie_sample, age > 75)` drops it, while Stata's
+`iedropone if age > 75` stops with an error because 13 households match.
+The table below includes this case.
+
+## Errors
+
+`iedropone()` stops with an error in the same cases as Stata, and drops
+nothing. The R error carries Stata's return code in its field `rc`, which the
+table compares. Stata kept all 600 observations after every error.
+
+```{r}
+ref <- utils::read.csv(ref_file("iedropone_errors.csv"),
+                       colClasses = c("character", "integer", "integer"))
+d <- ie_sample
+cases <- list(
+  zero_match = c("iedropone if hhid == 9999", "iedropone(d, hhid == 9999)"),
+  too_many = c("iedropone if village == 3", "iedropone(d, village == 3)"),
+  too_few = c("iedropone if village == 3, numobs(11)",
+              "iedropone(d, village == 3, numobs = 11)"),
+  zerook_too_many = c("iedropone if village == 3, zerook",
+                      "iedropone(d, village == 3, zerook = TRUE)"),
+  mval_one_zero = c("iedropone if district == 2, mvar(hhid) mval(101 9999 110)",
+                    "iedropone(d, district == 2, mvar = \"hhid\", mval = c(101, 9999, 110))"),
+  mval_one_too_many = c("iedropone, mvar(district_name) mval(Alto Bajo)",
+                        "iedropone(d, mvar = \"district_name\", mval = c(\"Alto\", \"Bajo\"))"),
+  mvar_without_mval = c("iedropone if hhid == 1, mvar(hhid)",
+                        "iedropone(d, hhid == 1, mvar = \"hhid\")"),
+  mval_without_mvar = c("iedropone if hhid == 1, mval(1)", "iedropone(d, hhid == 1, mval = 1)"),
+  no_condition = c("iedropone", "iedropone(d)"),
+  numobs_zero = c("iedropone if hhid == 1, numobs(0)", "iedropone(d, hhid == 1, numobs = 0)"),
+  numobs_fraction = c("iedropone if hhid == 1, numobs(1.5)",
+                      "iedropone(d, hhid == 1, numobs = 1.5)"),
+  mvar_not_found = c("iedropone, mvar(nosuchvar) mval(1)",
+                     "iedropone(d, mvar = \"nosuchvar\", mval = 1)"),
+  mval_not_numeric = c("iedropone, mvar(hhid) mval(abc)",
+                       "iedropone(d, mvar = \"hhid\", mval = \"abc\")"),
+  missing_r_semantics = c("iedropone if age > 75", "iedropone(d, age > 75 | is.na(age))")
+)
+r_rc <- vapply(ref$case, function(k) rc_of(eval(parse(text = cases[[k]][2]))), integer(1))
+tab <- rbind(c("Stata", "R", "Stata return code", "R return code"),
+             cbind(vapply(ref$case, function(k) cases[[k]][1], character(1)),
+                   vapply(ref$case, function(k) cases[[k]][2], character(1)),
+                   ref$rc, r_rc))
+ok <- identical(unname(r_rc), ref$rc) && all(ref$N == 600L)
+emit(table_html(tab, header_rows = 1L),
+     check_html(ok, paste0(nrow(ref), " error cases compared; return codes ",
+                           if (identical(unname(r_rc), ref$rc)) "identical" else "differ",
+                           ".")))
+```
+
+The error messages name the condition that failed, as in Stata:
+
+```{r, echo = TRUE, error = TRUE}
+iedropone(ie_sample, district == 2, mvar = "hhid", mval = c(101, 9999, 110))
+```

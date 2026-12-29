@@ -1,0 +1,13 @@
+File [<root>/hidden/README.md] created.
+File [<root>/output/tables/README.md] created.
+File [<root>/output/figures/README.md] created.
+File [<root>/output/README.md] created.
+File [<root>/code/README.md] created.
+File [<root>/docs/README.md] created.
+File [<root>/skipme/empty/README.md] created.
+File [<root>/skipme/README.md] created.
+SKIPPED: Folder [<root>/.git] is skipped. See option skipvars() in iegitaddmd.
+File [<root>/data/clean/README.md] created.
+File [<root>/data/raw/README.md] created.
+File [<root>/data/README.md] created.
+File [<root>/README.md] created.

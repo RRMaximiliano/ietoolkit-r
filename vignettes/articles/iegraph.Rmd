@@ -1,0 +1,226 @@
+---
+title: "iegraph: graphs of treatment effects"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+source("_sbs.R")
+
+# Data used by the R calls below (the Stata side builds the same variables)
+d <- ie_sample
+d$tmt_a <- as.numeric(d$treatment == 1)
+d$tmt_b <- as.numeric(d$treatment == 2)
+attr(d$tmt_a, "label") <- "Treatment A"
+attr(d$tmt_b, "label") <- "Treatment B"
+p <- ie_panel
+p$post <- as.numeric(p$round)
+p$treat <- as.numeric(p$tmt)
+p$post_treat <- p$post * p$treat
+
+# The prepared data set (what Stata's norestore leaves in memory) as a table
+data_table <- function(x) {
+  x <- as.data.frame(x)
+  m <- rbind(names(x), as.matrix(format(x, trim = TRUE, drop0trailing = TRUE)))
+  m[m == "NA"] <- "."
+  table_html(unname(m), header_rows = 1L)
+}
+
+# Run one validation case: show the Stata and R code side by side with the
+# graph each draws, then compare every number the graph is built from.
+graph_case <- function(case, stata, r) {
+  png_file <- tempfile(fileext = ".png")
+  grDevices::png(png_file, width = 800, height = 480, res = 100)
+  res <- eval(parse(text = r))
+  grDevices::dev.off()
+
+  est <- utils::read.csv(ref_file(paste0("iegraph_", case, "_est.csv")))
+  s_dat <- utils::read.csv(ref_file(paste0("iegraph_", case, "_data.csv")), na.strings = ".",
+                           colClasses = c(xlabeled = "character", star = "character"))
+  num <- c("coeff", "se", "pvalue", "mean", "conf_int_min", "conf_int_max", "obs")
+  r_vals <- c(as.matrix(res$estimates[num]), res$ctl_mean, res$ctl_sd, res$ctl_N,
+              res$df, res$tstat)
+  s_vals <- c(as.matrix(est[num]), unlist(est[1, c("ctl_mean", "ctl_sd", "ctl_N", "df",
+                                                    "tstat")]))
+  md_est <- max(abs(r_vals - s_vals) / pmax(1, abs(s_vals)))
+  numc <- setdiff(names(res$data), c("xlabeled", "star"))
+  rd <- as.matrix(res$data[numc])
+  sd <- as.matrix(s_dat[numc])
+  same_na <- identical(is.na(rd), is.na(sd))
+  md_dat <- if (same_na) max(c(0, abs(rd - sd) / pmax(1, abs(sd))), na.rm = TRUE) else Inf
+  same_text <- identical(res$data$xlabeled, s_dat$xlabeled) &&
+    identical(res$data$star, s_dat$star) && identical(names(res$data), intersect(names(s_dat), names(res$data)))
+  ok <- md_est < 1e-8 && md_dat < 1e-8 && same_text
+
+  out <- sbs(stata, r,
+             paste0(img_html(ref_file(paste0("iegraph_", case, ".png")), "Stata graph"),
+                    data_table(s_dat[names(res$data)])),
+             paste0(img_html(png_file, "R graph"), data_table(res$data)))
+  detail <- paste0(length(s_vals), " values computed at full precision (means, ",
+                   "coefficients, standard errors, p-values, confidence bounds, N) ",
+                   "compared; largest relative difference ", fmt_diff(md_est),
+                   ". The ", sum(!is.na(sd)) + 2L * nrow(sd), " entries of the data ",
+                   "set that the graph is drawn from ",
+                   if (same_text && md_dat < 1e-8) "are identical" else "differ",
+                   ". The two images come from different graphics systems and are ",
+                   "similar but not pixel-identical.")
+  emit(out, check_html(ok, detail))
+}
+```
+
+`iegraph()` draws a bar graph of treatment effects from a regression of an
+outcome on treatment dummies. The first bar is the mean of the outcome in the
+control group, and each other bar is the control mean plus the coefficient of
+one treatment dummy, with its confidence interval. Below each bar the graph
+shows the number of observations in the group and stars for the significance
+of the coefficient. The function reproduces the numbers of the Stata command
+`iegraph` (ietoolkit 7.5) and draws a graph with the same layout in base R
+graphics.
+
+Each example below shows the Stata code on the left and the equivalent R code
+on the right. Under each block of code are the graph and the data set the
+graph is drawn from. The Stata graphs and data are the files Stata wrote when
+the validation do-file ran; the R graphs and data are computed when this page
+is built. The green box under each example reports the comparison of the
+numbers. Both languages read the same files, `inst/extdata/ie_sample.csv`
+and `inst/extdata/ie_panel.csv`.
+
+## Argument names
+
+Stata's `iegraph` reads the last estimation results, while `iegraph()` takes
+the fitted model as its first argument. The treatment dummies are named by
+their coefficient names. Robust and clustered standard errors are requested
+with `vcov`; a variance matrix computed in some other way can be passed in
+`vcov` together with its degrees of freedom in `df`.
+
+| Stata | R |
+|---|---|
+| `reg y tmt_a tmt_b x` then `iegraph tmt_a tmt_b` | `iegraph(lm(y ~ tmt_a + tmt_b + x, data), c("tmt_a", "tmt_b"))` |
+| `reg ..., vce(cluster village)` | `vcov = "cluster village"` or `vcov = "cluster", cluster = "village"` |
+| `reg ..., vce(robust)` | `vcov = "robust"` |
+| `basictitle("...")`, `barlabel`, `yzero`, `grayscale` | `basictitle = "..."`, `barlabel = TRUE`, `yzero = TRUE`, `grayscale = TRUE` |
+| `save("graph.png")` | `save = "graph.png"` |
+| `norestore` and `r(cmd)` | the returned list: `res$data` is the data set the graph is drawn from |
+| twoway options such as `ylabel()` | graphical arguments such as `ylim = c(0, 5000)` |
+
+## Data preparation
+
+```{r}
+emit(sbs(
+'gen double tmt_a = treatment == 1
+gen double tmt_b = treatment == 2
+label variable tmt_a "Treatment A"
+label variable tmt_b "Treatment B"',
+'d <- ie_sample
+d$tmt_a <- as.numeric(d$treatment == 1)
+d$tmt_b <- as.numeric(d$treatment == 2)
+attr(d$tmt_a, "label") <- "Treatment A"
+attr(d$tmt_b, "label") <- "Treatment B"'))
+```
+
+## Example 1: treatment arms with covariates and clustered errors
+
+The control bar is the mean income of control households in the estimation
+sample, not the regression constant. The confidence intervals use the
+clustered standard errors and `G - 1 = 59` degrees of freedom, as Stata's
+`regress` does.
+
+```{r}
+graph_case("model1",
+  'reg income tmt_a tmt_b age educ_years, ///
+  vce(cluster village)
+iegraph tmt_a tmt_b, ///
+  basictitle("Treatment effect on income")',
+  'fit <- lm(income ~ tmt_a + tmt_b + age + educ_years,
+          data = d)
+iegraph(fit, c("tmt_a", "tmt_b"),
+        vcov = "cluster village",
+        basictitle = "Treatment effect on income")')
+```
+
+## Example 2: a 90% interval, bar labels, variable labels and a y-axis from zero
+
+With `yzero` the y-axis runs from zero to the next power of ten above the
+largest value, with labels at quarters of that range, as in Stata.
+
+```{r}
+graph_case("confint",
+  'reg consumption tmt_a tmt_b hh_size
+iegraph tmt_a tmt_b, confintval(.9) ///
+  barlabel varlabels yzero ///
+  basictitle("Consumption, 90% confidence intervals")',
+  'fit <- lm(consumption ~ tmt_a + tmt_b + hh_size,
+          data = d)
+iegraph(fit, c("tmt_a", "tmt_b"),
+        confintval = 0.9, barlabel = TRUE,
+        varlabels = TRUE, yzero = TRUE,
+        basictitle = "Consumption, 90% confidence intervals")')
+```
+
+## Example 3: difference-in-differences
+
+In a difference-in-differences regression on a two-round panel the dummies
+are the round, the treatment group and their interaction. The control bar is
+then the mean of the control group at baseline.
+
+```{r}
+graph_case("did",
+  'gen double post = round
+gen double treat = tmt
+gen double post_treat = round * tmt
+reg income post treat post_treat, ///
+  vce(cluster village)
+iegraph post treat post_treat, grayscale ///
+  basictitle("Treatment effect on income (diff-in-diff)")',
+  'p <- ie_panel
+p$post <- as.numeric(p$round)
+p$treat <- as.numeric(p$tmt)
+p$post_treat <- p$post * p$treat
+fit <- lm(income ~ post + treat + post_treat,
+          data = p)
+iegraph(fit, c("post", "treat", "post_treat"),
+        vcov = "cluster", cluster = "village",
+        grayscale = TRUE,
+        basictitle = "Treatment effect on income (diff-in-diff)")')
+```
+
+## Example 4: fixed effects, colors and bar-label options
+
+Stata color names such as `navy` are translated to Stata's RGB values.
+`confbarsnone` removes the interval of one arm.
+
+```{r}
+graph_case("options",
+  'reg has_phone tmt_a tmt_b i.district, vce(robust)
+iegraph tmt_a tmt_b, confbarsnone(tmt_b) ///
+  barlabel barlabelformat(%9.3f) ///
+  mlabposition(6) mlabcolor(white) ///
+  barcolors("navy maroon eltblue")',
+  'fit <- lm(has_phone ~ tmt_a + tmt_b + factor(district),
+          data = d)
+iegraph(fit, c("tmt_a", "tmt_b"), vcov = "robust",
+        confbarsnone = "tmt_b", barlabel = TRUE,
+        barlabelformat = "%9.3f", mlabposition = 6,
+        mlabcolor = "white",
+        barcolors = "navy maroon eltblue")')
+```
+
+## Returned values
+
+Stata writes the values to a text file with the format `%9.3f` and reads them
+back to draw the graph, so the graph and `res$data` hold values rounded to
+three decimals. The values at full precision are in `res$estimates`:
+
+```{r, echo = TRUE}
+fit <- lm(income ~ tmt_a + tmt_b + age + educ_years, data = d)
+res <- iegraph(fit, c("tmt_a", "tmt_b"), vcov = "cluster village",
+               save = tempfile(fileext = ".png"))
+res$estimates
+```
+
+## Options not supported
+
+Stata's `baroptions()` and twoway options take Stata graph syntax, which R
+cannot parse. In R, `baroptions` is a list of arguments for `rect()`, and
+other graphical arguments such as `ylim`, `ylab` or `las` are passed through
+`...` and take precedence over the defaults. Graphs cannot be saved in
+Stata's `.gph` format, and `.wmf` and `.emf` files are not available.

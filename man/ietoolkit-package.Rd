@@ -2,7 +2,6 @@
 % Please edit documentation in R/ietoolkit-package.R
 \docType{package}
 \name{ietoolkit-package}
-\alias{ietoolkit}
 \alias{ietoolkit-package}
 \title{ietoolkit: Impact Evaluation Toolkit: An R Port of the DIME 'ietoolkit' Stata Package}
 \description{

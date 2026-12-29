@@ -1,0 +1,16 @@
+hidden/
+hidden/.gitkeep	1
+output/
+output/tables/
+output/figures/
+code/
+docs/
+docs/README.md	25
+skipme/
+skipme/empty/
+.git/
+.git/HEAD	21
+data/
+data/clean/
+data/clean/data.csv	9
+data/raw/

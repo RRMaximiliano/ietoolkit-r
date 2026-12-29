@@ -1,0 +1,368 @@
+---
+title: "iefolder: DIME project folders"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+source("_sbs.R")
+
+read_txt <- function(p) rawToChar(readBin(p, "raw", file.size(p)))
+txt_lines <- function(x) strsplit(x, "\n", fixed = TRUE)[[1]]
+
+# The two kinds of lines that depend on when and where iefolder ran
+norm <- function(x) {
+  x <- gsub("(?m)(Last date modified: )[^\n]*$", "\\1<date>", x, perl = TRUE)
+  gsub("(?m)^(\\s*global projectfolder \")[^\"\n]+(\")$", "\\1<projectfolder>\\2", x,
+       perl = TRUE)
+}
+
+tree <- function(root) {
+  f <- list.files(root, recursive = TRUE, all.files = TRUE, include.dirs = TRUE)
+  sort(ifelse(dir.exists(file.path(root, f)), paste0(f, "/"), f), method = "radix")
+}
+stata_tree <- function(step) {
+  sort(readLines(ref_file(paste0("iefolder_tree_", step, ".txt"))), method = "radix")
+}
+stata_master <- function(step) read_txt(ref_file(file.path("iefolder_files", paste0("master_", step, ".do"))))
+
+# Lines of `new` that are not part of the longest common subsequence with
+# `old`: the lines that a step added or changed
+added_lines <- function(old, new) {
+  a <- txt_lines(old)
+  b <- txt_lines(new)
+  L <- matrix(0L, length(a) + 1L, length(b) + 1L)
+  for (i in rev(seq_along(a))) for (j in rev(seq_along(b))) {
+    L[i, j] <- if (a[i] == b[j]) L[i + 1L, j + 1L] + 1L else max(L[i + 1L, j], L[i, j + 1L])
+  }
+  keep <- rep(TRUE, length(b))
+  i <- 1L
+  j <- 1L
+  while (i <= length(a) && j <= length(b)) {
+    if (a[i] == b[j]) {
+      keep[j] <- FALSE
+      i <- i + 1L
+      j <- j + 1L
+    } else if (L[i + 1L, j] >= L[i, j + 1L]) {
+      i <- i + 1L
+    } else {
+      j <- j + 1L
+    }
+  }
+  # Drop blank lines at the edges of the excerpt
+  out <- b[keep]
+  while (length(out) && !nzchar(trimws(out[1]))) out <- out[-1]
+  while (length(out) && !nzchar(trimws(out[length(out)]))) out <- out[-length(out)]
+  out
+}
+
+# Shorten the scratch folder in displayed lines
+show_path <- function(x) {
+  x <- sub("(global projectfolder \")[^\"]+(\")", "\\1<projectfolder>\\2", x)
+  sub("(projectfolder <- \")[^\"]+(\")", "\\1<projectfolder>\\2", x)
+}
+
+proj <- file.path(tempfile("iefolder"), "ProjectABC")
+dir.create(proj, recursive = TRUE)
+master <- file.path(proj, "DataWork", "Project_MasterDofile.do")
+state <- new.env()
+state$step <- NULL
+
+# Run one step: show the Stata and R calls with what each added to the
+# folder tree and to the project master do-file, then compare the full tree
+# and the full master do-file with Stata's.
+ief_case <- function(step, stata, r) {
+  r_prev_tree <- if (is.null(state$step)) character() else tree(proj)
+  r_prev_master <- if (file.exists(master)) read_txt(master) else ""
+  suppressMessages(eval(parse(text = r)))
+  r_tree <- tree(proj)
+  r_master <- read_txt(master)
+
+  s_prev_tree <- if (is.null(state$step)) character() else stata_tree(state$step)
+  s_prev_master <- if (is.null(state$step)) "" else stata_master(state$step)
+  s_tree <- stata_tree(step)
+  s_master <- stata_master(step)
+
+  block <- function(new_tree, prev_tree, new_master, prev_master) {
+    added <- setdiff(new_tree, prev_tree)
+    lines <- if (nzchar(prev_master)) added_lines(prev_master, new_master) else character()
+    paste0("<div class='sbs-title'>Folders and files added</div>", pre_html(added),
+           if (length(lines)) paste0("<div class='sbs-title'>Lines added to the project master do-file</div>",
+                                     pre_html(show_path(lines))))
+  }
+  out <- sbs(stata, r,
+             block(s_tree, s_prev_tree, s_master, s_prev_master),
+             block(r_tree, r_prev_tree, r_master, r_prev_master))
+  same_tree <- identical(r_tree, s_tree)
+  same_master <- identical(norm(r_master), norm(s_master))
+  state$step <- step
+  emit(out, check_html(same_tree && same_master, paste0(
+    "full folder tree ", if (same_tree) "identical" else "different", " (", length(s_tree),
+    " folders and files); project master do-file ",
+    if (same_master) "identical" else "different", " in all ", length(txt_lines(s_master)),
+    " lines after normalising the date and project folder lines.")))
+}
+```
+
+`iefolder()` creates the `DataWork` folder of a project with the folder
+structure that DIME Analytics recommends, together with master scripts
+that define a path to every main folder. It then adds folders for data
+collection rounds, units of observation and subfolders as the project
+grows. It reproduces the Stata command `iefolder` (ietoolkit 7.5).
+
+The function writes either R scripts or Stata do-files. With
+`language = "stata"` it writes the same folders and the same do-files as
+the Stata command. Each example below shows the Stata call on the left and
+the R call on the right, together with the folders and files that the
+call added and the lines it added to the project master do-file. The
+Stata output is the record that Stata wrote when the validation do-file
+ran; the R output is created when this page is built. The green box under
+each example compares the complete folder tree and the complete project
+master do-file with Stata's.
+
+Two kinds of lines are expected to differ, and the comparison replaces
+them with placeholders before testing equality: the "Last date modified"
+lines contain the date of the run, and the line
+`global projectfolder "..."` contains the folder in which the command
+ran. All other lines must be identical byte for byte.
+
+## Argument names
+
+The Stata command line becomes the first arguments of the R function,
+either as separate strings or as one string. The default language is R,
+because users of an R package will usually want R scripts. When an item is
+added to an existing project and `language` is not given, `iefolder()`
+uses the language of the master script it finds in `DataWork`.
+
+| Stata | R |
+|---|---|
+| `iefolder new project, projectfolder("$proj")` | `iefolder("new", "project", projectfolder = proj)` or `iefolder("new project", projectfolder = proj)` |
+| `iefolder new round Baseline, projectfolder("$proj")` | `iefolder("new", "round", "Baseline", projectfolder = proj)` |
+| `abbreviation(BL)` | `abbreviation = "BL"` |
+| `subfolder(followup)` | `subfolder = "followup"` |
+| do-files (always) | `language = "stata"`; R scripts with `language = "r"` (the default) |
+
+## Example 1: a new project
+
+```{r}
+ief_case("project",
+  'iefolder new project, projectfolder("$proj")',
+  'iefolder("new", "project", projectfolder = proj,
+         language = "stata")')
+```
+
+The project master do-file contains the lines that `iefolder` uses to
+find its sections when it edits the file later, such as
+`*iefolder*1*FolderGlobals*endRounds****`, and one line per item type that
+lists the names already used. These lines must not be edited by hand.
+
+## Example 2: a new round
+
+```{r}
+ief_case("round",
+  'iefolder new round Baseline, projectfolder("$proj")',
+  'iefolder("new", "round", "Baseline", projectfolder = proj,
+         language = "stata")')
+```
+
+## Example 3: a second round with an abbreviation
+
+The abbreviation replaces the round name in the globals, so the path to the
+data sets of the endline round is `$EL_dt` instead of `$Endline_dt`. The
+folders keep the full name.
+
+```{r}
+ief_case("round_abb",
+  'iefolder new round Endline, projectfolder("$proj") ///
+  abbreviation(EL)',
+  'iefolder("new", "round", "Endline", projectfolder = proj,
+         abbreviation = "EL", language = "stata")')
+```
+
+## Example 4: units of observation
+
+```{r}
+ief_case("unitofobs",
+  'iefolder new unitofobs household, ///
+  projectfolder("$proj") abbreviation(HH)',
+  'iefolder("new", "unitofobs", "household",
+         projectfolder = proj, abbreviation = "HH",
+         language = "stata")')
+```
+
+```{r}
+ief_case("unitofobs_noabb",
+  'iefolder new unitofobs village, projectfolder("$proj")',
+  'iefolder("new", "unitofobs", "village",
+         projectfolder = proj, language = "stata")')
+```
+
+## Example 5: a subfolder and a round inside it
+
+```{r}
+ief_case("subfolder",
+  'iefolder new subfolder followup, projectfolder("$proj")',
+  'iefolder("new", "subfolder", "followup",
+         projectfolder = proj, language = "stata")')
+```
+
+```{r}
+ief_case("round_subfolder",
+  'iefolder new round studentFU, projectfolder("$proj") ///
+  subfolder(followup) abbreviation(sFU)',
+  'iefolder("new", "round", "studentFU",
+         projectfolder = proj, subfolder = "followup",
+         abbreviation = "sFU", language = "stata")')
+```
+
+## Round and task master do-files
+
+Each round has a master do-file and four task master do-files (import,
+cleaning, construct and analysis); the import do-file is stored in the
+encrypted round folder because it is likely to handle identifying
+information. The excerpt below is the part of the round master do-file of
+the endline round that runs the task master do-files.
+
+```{r}
+dofiles <- tree(proj)
+dofiles <- dofiles[endsWith(dofiles, ".do")]
+same <- vapply(dofiles, function(f) {
+  identical(norm(read_txt(file.path(proj, f))),
+            norm(read_txt(ref_file(file.path("iefolder_files", basename(f))))))
+}, logical(1))
+excerpt <- function(x) {
+  l <- txt_lines(x)
+  l[seq(grep("Set the locals corresponding", l, fixed = TRUE) - 0L, length(l))]
+}
+f <- dofiles[basename(dofiles) == "Endline_MasterDofile.do"]
+emit(sbs("* DataWork/Endline/Endline_MasterDofile.do", "# DataWork/Endline/Endline_MasterDofile.do",
+         pre_html(excerpt(read_txt(ref_file("iefolder_files/Endline_MasterDofile.do")))),
+         pre_html(excerpt(read_txt(file.path(proj, f))))),
+     check_html(all(same) && length(same) == 17L, paste0(
+       sum(same), " of ", length(same), " do-files in the final project identical to Stata's ",
+       "after normalising the date and project folder lines: the project master, ",
+       "global_setup.do, three round masters and twelve task masters.")))
+```
+
+## Calls that fail
+
+`iefolder()` stops with an error in every situation in which the Stata
+command stops, and it checks all names before it creates anything, so a
+failed call leaves the folders and the master do-file unchanged. The table
+lists the calls of the validation do-file that must fail, the return code
+that Stata gave, and the error message of the R function.
+
+```{r}
+td <- dirname(proj)
+dir.create(file.path(td, "nomaster", "DataWork", "EncryptedData"), recursive = TRUE)
+before_tree <- tree(proj)
+before_master <- read_txt(master)
+calls <- list(
+  project_exists  = list("new project"),
+  no_parent       = list("new project", projectfolder = file.path(td, "nosuch")),
+  round_exists    = list("new round Baseline"),
+  abb_used        = list("new round Midline", abbreviation = "EL"),
+  name_used_unit  = list("new round household"),
+  name_used_abb   = list("new subfolder HH"),
+  no_subfolder    = list("new round Midline", subfolder = "nosuch"),
+  bad_subcommand  = list("create round Midline"),
+  bad_itemtype    = list("new survey Midline"),
+  project_name    = list("new project Midline"),
+  no_name         = list("new round"),
+  abb_subfolder   = list("new subfolder midsub", abbreviation = "ms"),
+  two_words       = list("new round Mid line"),
+  invalid_name    = list("new round 2ndround"),
+  short_name      = list("new round A"),
+  invalid_abb     = list("new round Midline", abbreviation = "2M"),
+  subfolder_unit  = list("new unitofobs school", subfolder = "followup"),
+  subfolder_space = list("new round Midline", subfolder = "a b"),
+  no_master       = list("new round Midline", projectfolder = file.path(td, "nomaster"))
+)
+rc <- utils::read.csv(ref_file("iefolder_errors.csv"), stringsAsFactors = FALSE)
+rows <- lapply(names(calls), function(case) {
+  a <- calls[[case]]
+  if (is.null(a$projectfolder)) a$projectfolder <- proj
+  a$language <- "stata"
+  err <- tryCatch({ suppressMessages(do.call(iefolder, a)); NA_character_ },
+                  error = function(e) conditionMessage(e))
+  extra <- setdiff(names(a), c("", "projectfolder", "language"))
+  call <- paste0("iefolder ", a[[1]], if (length(extra))
+    paste0(", ", paste0(extra, "(", unlist(a[extra]), ")", collapse = " ")))
+  c(call, rc$rc[rc$case == case], sub(file.path(td), "<folder>", err, fixed = TRUE))
+})
+m <- rbind(c("Stata call (options other than projectfolder)", "Stata return code", "R error message"),
+           do.call(rbind, rows))
+all_fail <- all(!is.na(m[-1, 3])) && all(as.integer(m[-1, 2]) != 0)
+unchanged <- identical(tree(proj), before_tree) && identical(read_txt(master), before_master) &&
+  identical(tree(proj), stata_tree("after_errors"))
+emit(table_html(m, header_rows = 1L),
+     check_html(all_fail && unchanged, paste0(
+       nrow(m) - 1L, " calls fail in both Stata and R; after the failed calls the folder tree ",
+       "and the project master do-file are ", if (unchanged) "unchanged" else "changed",
+       ", as in Stata.")))
+```
+
+## R scripts instead of do-files
+
+With `language = "r"`, `iefolder()` creates the same folders and writes R
+scripts in place of the do-files: `DataWork/main.R` instead of
+`Project_MasterDofile.do`, `global_setup.R`, `<round>_main.R` in each round
+folder and `<abbreviation>_<task>_main.R` for each task. The scripts keep
+the sections, comments and marker lines of the do-files, with `#` in place
+of `*`. Folder paths are R variables built with `file.path()`, and
+`source()` takes the place of `do`. Stata has no R output to compare with,
+so the check below compares the folder tree with Stata's after each
+do-file name is replaced by the name of the matching R script, and checks
+that every R script parses.
+
+One difference from the do-files is deliberate. In the Stata master
+do-file, the globals of subfolders and units of observation refer to
+`$encryptFolder` before the line that defines it, so in a fresh Stata
+session these paths start with an empty string. In `main.R` the variables
+`mastData` and `encryptFolder` are defined together with `dataWorkFolder`,
+before any section that uses them.
+
+```{r}
+proj_r <- file.path(tempfile("iefolder"), "ProjectABC")
+dir.create(proj_r, recursive = TRUE)
+r_code <- 'iefolder("new", "project", projectfolder = proj_r)
+iefolder("new", "round", "Baseline", projectfolder = proj_r)
+iefolder("new", "round", "Endline", projectfolder = proj_r,
+         abbreviation = "EL")
+iefolder("new", "unitofobs", "household",
+         projectfolder = proj_r, abbreviation = "HH")
+iefolder("new", "unitofobs", "village", projectfolder = proj_r)
+iefolder("new", "subfolder", "followup", projectfolder = proj_r)
+iefolder("new", "round", "studentFU", projectfolder = proj_r,
+         subfolder = "followup", abbreviation = "sFU")'
+suppressMessages(eval(parse(text = r_code)))
+to_r <- function(x) {
+  x <- sub("Project_MasterDofile\\.do$", "main.R", x)
+  x <- sub("global_setup\\.do$", "global_setup.R", x)
+  sub("_MasterDofile\\.do$", "_main.R", x)
+}
+s_tree <- sort(to_r(stata_tree("final")), method = "radix")
+r_tree <- tree(proj_r)
+scripts <- r_tree[endsWith(r_tree, ".R")]
+parses <- vapply(scripts, function(f) !inherits(try(parse(file.path(proj_r, f)), silent = TRUE),
+                                               "try-error"), logical(1))
+section <- function(l, from, to) l[seq(grep(from, l, fixed = TRUE)[1], grep(to, l, fixed = TRUE)[1])]
+s_l <- txt_lines(stata_master("round_subfolder"))
+r_l <- readLines(file.path(proj_r, "DataWork", "main.R"))
+emit(sbs('* the same calls as in Examples 1 to 5
+* DataWork/Project_MasterDofile.do, rounds section',
+         paste0(r_code, "\n# DataWork/main.R, rounds section"),
+         pre_html(section(s_l, "RoundGlobals*rounds*Baseline", "FolderGlobals*endRounds")),
+         pre_html(section(r_l, "RoundGlobals#rounds#Baseline", "FolderGlobals#endRounds"))),
+     check_html(identical(r_tree, s_tree) && all(parses), paste0(
+       "folder tree ", if (identical(r_tree, s_tree)) "identical" else "different",
+       " to Stata's (", length(s_tree), " folders and files) once do-file names are mapped to ",
+       "R script names; ", sum(parses), " of ", length(parses), " R scripts parse.")))
+```
+
+The beginning of `main.R`, with the section that sets the project folder
+for each user:
+
+```{r}
+emit(pre_html(show_path(r_l[seq(grep("# Users", r_l, fixed = TRUE),
+                                 grep("Project folder paths", r_l, fixed = TRUE) + 6L)])))
+```
