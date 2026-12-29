@@ -1,0 +1,24 @@
+%%% Table created in Stata by command iebaltab
+%%% (https://github.com/worldbank/ietoolkit)
+%%% (https://dimewiki.worldbank.org/iebaltab)
+%%% The command was specified exactly like this: 
+%%% iebaltab age female educ_years income, groupvar(tmt) covariates(hh_size) stats(pair(nrmb)) format(%12.4fc) starlevels(.05 .01 .001) rowlabels("age Age @ income Income (USD)") groupcodes savecsv("../stata/iebaltab_format_note.csv") savetex("../stata/iebaltab_format_note.tex") replace
+
+\begin{tabular}{@{\extracolsep{5pt}}lcccccc}
+\\[-1.8ex]\hline \hline \\[-1.8ex]
+ & \multicolumn{2}{c}{(1)}  & \multicolumn{2}{c}{(2)}  & \multicolumn{2}{c}{(1)-(2)} \\
+ & \multicolumn{2}{c}{0}  & \multicolumn{2}{c}{1}  & \multicolumn{2}{c}{Pairwise t-test}  \\
+Variable & N & Mean/(SE) & N & Mean/(SE) & N & Normalized beta coefficient \\ \hline \\[-1.8ex] 
+Age   & 236    & 41.2161    & 352    & 40.0000    & 588    & 0.1033   \\
+ &   & (0.7587)  &   & (0.6427)  &   &  \\ [1ex]
+female   & 240    & 0.4292    & 360    & 0.4556    & 600    & -0.0543   \\
+ &   & (0.0320)  &   & (0.0263)  &   &  \\ [1ex]
+educ\_years   & 240    & 7.0333    & 360    & 7.2667    & 600    & -0.0639   \\
+ &   & (0.2251)  &   & (0.1862)  &   &  \\ [1ex]
+Income (USD)   & 234    & 3,677.4462    & 348    & 3,780.4141    & 582    & -0.0374   \\
+ &   & (203.3618)  &   & (141.9102)  &   &  \\ [1ex]
+\hline \hline \\[-1.8ex]
+%%% This is the note. If it does not have the correct margins, use texnotewidth() option or change the number before '\textwidth' in line below to fit it to table size.
+\multicolumn{6}{@{} p{\textwidth}}{If the table includes missing values (.n, .o, .v etc.) see the Missing values section in the help file for the Stata command iebaltab for definitions of these values. Covariate(s) used in pairwise regressions: [hh\_size]. Significance: ***=.001, **=.01, *=.05. Full user input as written by user: [iebaltab age female educ\_years income, groupvar(tmt) covariates(hh\_size) stats(pair(nrmb)) format(\%12.4fc) starlevels(.05 .01 .001) rowlabels("age Age @ income Income (USD)") groupcodes savecsv("../stata/iebaltab\_format\_note.csv") savetex("../stata/iebaltab\_format\_note.tex") replace] }
+
+\end{tabular}

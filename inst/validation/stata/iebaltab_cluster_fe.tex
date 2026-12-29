@@ -1,0 +1,26 @@
+%%% Table created in Stata by command iebaltab
+%%% (https://github.com/worldbank/ietoolkit)
+%%% (https://dimewiki.worldbank.org/iebaltab)
+%%% The command was specified exactly like this: 
+%%% iebaltab age female educ_years income, groupvar(treatment) control(0) vce(cluster village) fixedeffect(district) covariates(hh_size) ftest feqtest nonote savecsv("../stata/iebaltab_cluster_fe.csv") savetex("../stata/iebaltab_cluster_fe.tex") replace
+
+\begin{tabular}{@{\extracolsep{5pt}}lcccccccccccc}
+\\[-1.8ex]\hline \hline \\[-1.8ex]
+ & \multicolumn{2}{c}{(1)}  & \multicolumn{2}{c}{(2)}  & \multicolumn{2}{c}{(3)}  & \multicolumn{2}{c}{F-test for balance} & \multicolumn{2}{c}{(2)-(1)} & \multicolumn{2}{c}{(3)-(1)} \\
+ & \multicolumn{2}{c}{Control}  & \multicolumn{2}{c}{Treatment A}  & \multicolumn{2}{c}{Treatment B}  & \multicolumn{2}{c}{across all groups} & \multicolumn{4}{c}{Pairwise t-test}  \\
+Variable & N/Clusters & Mean/(SE) & N/Clusters & Mean/(SE) & N/Clusters & Mean/(SE) & N/Clusters & F-stat/P-value & N/Clusters & Mean difference & N/Clusters & Mean difference \\ \hline \\[-1.8ex] 
+age   & 236    & 41.216    & 178    & 40.028    & 174    & 39.971    & 588    & 0.710    & 414    & -1.188    & 410    & -1.245   \\
+ & 24  & (0.780)  & 18  & (0.853)  & 18  & (1.083)  & 60  & 0.496  & 42  &  & 42  &  \\ [1ex]
+female   & 240    & 0.429    & 180    & 0.483    & 180    & 0.428    & 600    & 0.643    & 420    & 0.054    & 420    & -0.001   \\
+ & 24  & (0.035)  & 18  & (0.044)  & 18  & (0.039)  & 60  & 0.530  & 42  &  & 42  &  \\ [1ex]
+educ\_years   & 240    & 7.033    & 180    & 7.328    & 180    & 7.206    & 600    & 0.345    & 420    & 0.294    & 420    & 0.172   \\
+ & 24  & (0.331)  & 18  & (0.381)  & 18  & (0.286)  & 60  & 0.710  & 42  &  & 42  &  \\ [1ex]
+income   & 234    & 3677.446    & 177    & 3802.506    & 171    & 3757.547    & 582    & 0.049    & 411    & 125.059    & 405    & 80.101   \\
+ & 24  & (360.410)  & 18  & (311.603)  & 18  & (317.726)  & 60  & 0.952  & 42  &  & 42  &  \\ [1ex]
+\hline \\[-1.8ex]
+F-test of joint significance (F-stat) & &   & &   & &   & &     & &  0.937    & &  0.503  \\
+F-test, number of observations & &   & &   & &   & &   & &  405  & &  395  \\
+F-test, number of clusters & &   & &   & &   & &     & &  42    & &  42  \\
+\hline \hline \\[-1.8ex]
+
+\end{tabular}

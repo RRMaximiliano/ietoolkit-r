@@ -1,0 +1,33 @@
+\documentclass{article}
+
+% ----- Preamble 
+\usepackage[utf8]{inputenc}
+\usepackage{adjustbox}
+% ----- End of preamble 
+
+ \begin{document}
+
+\begin{table}[!htbp]
+\centering
+\caption{Balance 50\% sample}
+\label{tab:balance}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{\extracolsep{5pt}}p{4cm}cccccccccc}
+\\[-1.8ex]\hline \hline \\[-1.8ex]
+ & \multicolumn{2}{c}{(1)}  & \multicolumn{2}{c}{(2)}  & \multicolumn{2}{c}{(3)}  & \multicolumn{2}{c}{(2)-(1)} & \multicolumn{2}{c}{(3)-(1)} \\
+ & \multicolumn{2}{c}{Control}  & \multicolumn{2}{c}{Treatment A}  & \multicolumn{2}{c}{Treatment B}  & \multicolumn{4}{c}{Pairwise t-test}  \\
+Variable & N & Mean/(SE) & N & Mean/(SE) & N & Mean/(SE) & N & Mean difference & N & Mean difference \\ \hline \\[-1.8ex] 
+age   & 156    & 40.878    & 119    & 39.908    & 116    & 40.491    & 275    & -0.971    & 272    & -0.387   \\
+ &   & (0.983)  &   & (1.154)  &   & (0.993)  &   &  &   &  \\ [1ex]
+female   & 160    & 0.444    & 120    & 0.467    & 120    & 0.450    & 280    & 0.023    & 280    & 0.006   \\
+ &   & (0.039)  &   & (0.046)  &   & (0.046)  &   &  &   &  \\ [1ex]
+income   & 157    & 2928.564    & 118    & 3529.001    & 114    & 3541.705    & 275    & 600.437**    & 271    & 613.141**   \\
+ &   & (150.812)  &   & (255.798)  &   & (194.575)  &   &  &   &  \\ [1ex]
+\hline \hline \\[-1.8ex]
+%%% This is the note. If it does not have the correct margins, use texnotewidth() option or change the number before '\textwidth' in line below to fit it to table size.
+\multicolumn{9}{@{} p{1.2\textwidth}}{Sample: districts 1 to 4.}
+
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\end{document}

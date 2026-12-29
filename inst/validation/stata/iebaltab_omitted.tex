@@ -1,0 +1,21 @@
+%%% Table created in Stata by command iebaltab
+%%% (https://github.com/worldbank/ietoolkit)
+%%% (https://dimewiki.worldbank.org/iebaltab)
+%%% The command was specified exactly like this: 
+%%% iebaltab age land0, groupvar(treatment) ftest nonote savecsv("../stata/iebaltab_omitted.csv") savetex("../stata/iebaltab_omitted.tex") replace
+
+\begin{tabular}{@{\extracolsep{5pt}}lcccccccccccc}
+\\[-1.8ex]\hline \hline \\[-1.8ex]
+ & \multicolumn{2}{c}{(1)}  & \multicolumn{2}{c}{(2)}  & \multicolumn{2}{c}{(3)}  & \multicolumn{2}{c}{(1)-(2)} & \multicolumn{2}{c}{(1)-(3)} & \multicolumn{2}{c}{(2)-(3)} \\
+ & \multicolumn{2}{c}{Control}  & \multicolumn{2}{c}{Treatment A}  & \multicolumn{2}{c}{Treatment B}  & \multicolumn{6}{c}{Pairwise t-test}  \\
+Variable & N & Mean/(SE) & N & Mean/(SE) & N & Mean/(SE) & N & Mean difference & N & Mean difference & N & Mean difference \\ \hline \\[-1.8ex] 
+age   & 236    & 41.216    & 178    & 40.028    & 174    & 39.971    & 414    & 1.188    & 410    & 1.245    & 352    & 0.057   \\
+ &   & (0.759)  &   & (0.963)  &   & (0.852)  &   &  &   &  &   &  \\ [1ex]
+land0   & 240    & 0.000    & 180    & 0.000    & 176    & 1.336    & .n    & .n    & 416    & -1.336***    & 356    & -1.336***   \\
+ &   & (0.000)  &   & (0.000)  &   & (0.071)  &   &  &   &  &   &  \\ [1ex]
+\hline \\[-1.8ex]
+F-test of joint significance (F-stat) & &   & &   & &     & &  .o    & &  235.254***    & &  176.051***  \\
+F-test, number of observations & &   & &   & &   & &  .o  & &  407  & &  349  \\
+\hline \hline \\[-1.8ex]
+
+\end{tabular}

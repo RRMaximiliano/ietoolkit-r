@@ -1,0 +1,248 @@
+---
+title: "iebaltab: balance tables"
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+source("_sbs.R")
+
+# Run one validation case: show the Stata and R code side by side with their
+# tables, then compare every statistic and every table cell.
+baltab_case <- function(case, stata, r) {
+  res <- suppressMessages(eval(parse(text = r)))
+  s_tab <- read_csv_matrix(ref_file(paste0("iebaltab_", case, ".csv")))
+  out <- sbs(stata, r, table_html(s_tab), table_html(res$table))
+  cr <- compare_matrix(res$rmat, res$rmat_codes, paste0("iebaltab_", case, "_rmat.csv"))
+  cf <- compare_matrix(res$fmat, res$fmat_codes, paste0("iebaltab_", case, "_fmat.csv"))
+  same_tab <- identical(unname(res$table), s_tab)
+  ok <- cr$ok && cf$ok && same_tab
+  detail <- paste0(cr$n + cf$n, " statistics in r(iebtab_rmat) and r(iebtab_fmat) compared; ",
+                   "largest relative difference ", fmt_diff(max(cr$maxdiff, cf$maxdiff)),
+                   "; exported table ", if (same_tab) "identical cell by cell" else "differs", ".")
+  emit(out, check_html(ok, detail))
+}
+```
+
+`iebaltab()` produces balance tables: for each balance variable it reports
+the mean of every group and tests the difference in means between groups.
+It reproduces the regressions, variance estimators, result matrices and
+exported tables of the Stata command `iebaltab` (ietoolkit 7.5).
+
+Each example below shows the Stata call on the left and the equivalent R
+call on the right, each with the table it exports. The Stata tables are the
+files Stata wrote when the validation do-file ran; the R tables are computed
+when this page is built. The green box under each example reports the
+comparison of every statistic in the result matrices and every cell of the
+exported table. Both languages read the same file,
+`inst/extdata/ie_sample.csv`, a simulated baseline survey with three arms
+randomised at the village level.
+
+## Argument names
+
+The R arguments keep the Stata option names. Options that are flags in
+Stata are logical arguments in R (`total = TRUE`), `if` becomes `subset`,
+and weights are given as a column name plus a type.
+
+| Stata | R |
+|---|---|
+| `iebaltab vars, groupvar(g)` | `iebaltab(data, vars, "g")` |
+| `if district <= 4` | `subset = district <= 4` |
+| `[aw = w]`, `[pw = w]`, `[fw = w]`, `[iw = w]` | `weights = "w", weight_type = "aw"` (or `"pw"`, `"fw"`, `"iw"`) |
+| `vce(cluster village)` | `vce = "cluster", cluster = "village"` or `vce = "cluster village"` |
+| `stats(desc(sd) pair(p))` | `stats = "desc(sd) pair(p)"` or `stats = list(desc = "sd", pair = "p")` |
+| `grouplabels("0 Control @ 1 Treat")` | the same string, or `grouplabels = c("0" = "Control", "1" = "Treat")` |
+| `r(iebtab_rmat)`, `r(iebtab_fmat)` | `res$rmat`, `res$fmat` (missing codes in `res$rmat_codes`) |
+
+## Example 1: all groups tested against each other
+
+```{r}
+baltab_case("basic",
+  'iebaltab age female educ_years income, ///
+  groupvar(treatment) nonote',
+  'iebaltab(ie_sample,
+         c("age", "female", "educ_years", "income"),
+         groupvar = "treatment", nonote = TRUE)')
+```
+
+## Example 2: control group, total column and F-tests
+
+```{r}
+baltab_case("control",
+  'iebaltab age female educ_years income land_ha, ///
+  groupvar(treatment) control(0) total ///
+  stats(desc(sd) pair(p) f(p) feq(f)) ///
+  ftest feqtest nonote',
+  'iebaltab(ie_sample,
+         c("age", "female", "educ_years", "income", "land_ha"),
+         groupvar = "treatment", control = 0, total = TRUE,
+         stats = "desc(sd) pair(p) f(p) feq(f)",
+         ftest = TRUE, feqtest = TRUE, nonote = TRUE)')
+```
+
+## Example 3: clustered errors, fixed effects and covariates
+
+Clustered standard errors use the same small-sample correction as Stata's
+`regress`, `(N-1)/(N-k) * G/(G-1)`, and tests use `G-1` degrees of freedom.
+
+```{r}
+baltab_case("cluster_fe",
+  'iebaltab age female educ_years income, ///
+  groupvar(treatment) control(0) ///
+  vce(cluster village) fixedeffect(district) ///
+  covariates(hh_size) ftest feqtest nonote',
+  'iebaltab(ie_sample,
+         c("age", "female", "educ_years", "income"),
+         groupvar = "treatment", control = 0,
+         vce = "cluster village", fixedeffect = "district",
+         covariates = "hh_size", ftest = TRUE, feqtest = TRUE,
+         nonote = TRUE)')
+```
+
+## Example 4: one row of observations, custom order and labels
+
+```{r}
+baltab_case("onerow",
+  'iebaltab female educ_years hh_size has_phone, ///
+  groupvar(treatment) order(2 0) onerow ///
+  vce(cluster village) total ftest feqtest ///
+  rowvarlabels totallabel(All households) ///
+  grouplabels("0 Comparison @ 2 Arm B") nonote',
+  'iebaltab(ie_sample,
+         c("female", "educ_years", "hh_size", "has_phone"),
+         groupvar = "treatment", order = c(2, 0), onerow = TRUE,
+         vce = "cluster", cluster = "village", total = TRUE,
+         ftest = TRUE, feqtest = TRUE, rowvarlabels = TRUE,
+         totallabel = "All households",
+         grouplabels = "0 Comparison @ 2 Arm B", nonote = TRUE)')
+```
+
+## Example 5: analytic weights, robust errors and normalized differences
+
+Large variances overflow the default `%9.3f` format. Stata then prints them
+in exponential notation, and `iebaltab()` follows the same rule.
+
+```{r}
+baltab_case("robust_aw",
+  'iebaltab age female income consumption ///
+  [aw = sample_wt], groupvar(treatment) ///
+  vce(robust) stats(desc(var) pair(nrmd)) ///
+  ftest nonote',
+  'iebaltab(ie_sample,
+         c("age", "female", "income", "consumption"),
+         groupvar = "treatment",
+         weights = "sample_wt", weight_type = "aw",
+         vce = "robust", stats = "desc(var) pair(nrmd)",
+         ftest = TRUE, nonote = TRUE)')
+```
+
+## Example 6: probability weights with clustered errors
+
+```{r}
+baltab_case("pweight",
+  'iebaltab age female income [pw = sample_wt], ///
+  groupvar(tmt) vce(cluster village) ///
+  stats(pair(beta)) feqtest ftest nonote',
+  'iebaltab(ie_sample, c("age", "female", "income"),
+         groupvar = "tmt",
+         weights = "sample_wt", weight_type = "pw",
+         vce = "cluster village", stats = "pair(beta)",
+         feqtest = TRUE, ftest = TRUE, nonote = TRUE)')
+```
+
+## Example 7: frequency and importance weights
+
+```{r}
+baltab_case("fweight",
+  'iebaltab age female income [fw = hh_size], ///
+  groupvar(treatment) control(0) ///
+  stats(pair(t)) feqtest nonote',
+  'iebaltab(ie_sample, c("age", "female", "income"),
+         groupvar = "treatment",
+         weights = "hh_size", weight_type = "fw",
+         control = 0, stats = "pair(t)",
+         feqtest = TRUE, nonote = TRUE)')
+baltab_case("iweight",
+  'iebaltab age female income [iw = sample_wt], ///
+  groupvar(treatment) ///
+  stats(pair(se) desc(var)) nonote',
+  'iebaltab(ie_sample, c("age", "female", "income"),
+         groupvar = "treatment",
+         weights = "sample_wt", weight_type = "iw",
+         stats = "pair(se) desc(var)", nonote = TRUE)')
+```
+
+## Example 8: a string group variable
+
+A character group variable is coded alphabetically, as Stata's `encode` does.
+
+```{r}
+baltab_case("string_group",
+  'iebaltab age educ_years, ///
+  groupvar(district_name) stats(pair(sd)) nonote',
+  'iebaltab(ie_sample, c("age", "educ_years"),
+         groupvar = "district_name",
+         stats = "pair(sd)", nonote = TRUE)')
+```
+
+## Example 9: missing-value codes
+
+A constant balance variable has no pairwise R-squared (`.n`), and a variable
+fully explained by the regressors has an R-squared of one (`.v`). R stores
+these cells as `NA` in `res$rmat` and keeps the code in `res$rmat_codes`.
+
+```{r}
+baltab_case("edge",
+  'gen double constant = 1
+gen double arm_copy = treatment
+gen double pop_neg = 0
+replace pop_neg = -income if inlist(treatment, 0, 1)
+iebaltab income age constant arm_copy, ///
+  groupvar(treatment) covariates(pop_neg) ///
+  feqtest nonote',
+  'd <- ie_sample
+d$constant <- 1
+d$arm_copy <- as.numeric(d$treatment)
+d$pop_neg <- ifelse(d$treatment %in% c(0, 1), -d$income, 0)
+iebaltab(d, c("income", "age", "constant", "arm_copy"),
+         groupvar = "treatment", covariates = "pop_neg",
+         feqtest = TRUE, nonote = TRUE)')
+```
+
+## Example 10: sample restriction and LaTeX export
+
+```{r}
+baltab_case("ifdoc",
+  'iebaltab age female income if district <= 4, ///
+  groupvar(treatment) control(0) nonote ///
+  addnote("Sample: districts 1 to 4.") ///
+  savetex("balance.tex") texdocument ///
+  texcaption("Balance 50% sample") ///
+  texlabel(tab:balance) texcolwidth(4cm)',
+  'iebaltab(ie_sample, c("age", "female", "income"),
+         groupvar = "treatment", subset = district <= 4,
+         control = 0, nonote = TRUE,
+         addnote = "Sample: districts 1 to 4.",
+         savetex = tempfile(fileext = ".tex"), texdocument = TRUE,
+         texcaption = "Balance 50% sample",
+         texlabel = "tab:balance", texcolwidth = "4cm")')
+```
+
+The LaTeX files that Stata and R write are identical apart from the comment
+lines at the top, which name the program that wrote them. The test suite
+compares the LaTeX output of every example above.
+
+## Result matrices
+
+Every statistic is also returned in matrices named as in Stata. The p-value
+of the test of equal mean income between Treatment A and Control from
+Example 2 is:
+
+```{r, echo = TRUE}
+res <- iebaltab(ie_sample, c("age", "female", "educ_years", "income", "land_ha"),
+                groupvar = "treatment", control = 0, total = TRUE,
+                ftest = TRUE, feqtest = TRUE)
+res$rmat["income", "p_1_0"]
+```
+
+The Stata equivalent is `el(r(iebtab_rmat), rownumb(r(iebtab_rmat), "income"),
+colnumb(r(iebtab_rmat), "p_1_0"))`.

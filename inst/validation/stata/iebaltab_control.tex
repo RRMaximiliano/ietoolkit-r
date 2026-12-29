@@ -1,0 +1,27 @@
+%%% Table created in Stata by command iebaltab
+%%% (https://github.com/worldbank/ietoolkit)
+%%% (https://dimewiki.worldbank.org/iebaltab)
+%%% The command was specified exactly like this: 
+%%% iebaltab age female educ_years income land_ha, groupvar(treatment) control(0) total stats(desc(sd) pair(p) f(p) feq(f)) ftest feqtest nonote savecsv("../stata/iebaltab_control.csv") savetex("../stata/iebaltab_control.tex") replace
+
+\begin{tabular}{@{\extracolsep{5pt}}lcccccccccccccc}
+\\[-1.8ex]\hline \hline \\[-1.8ex]
+ & \multicolumn{2}{c}{(1)}  & \multicolumn{2}{c}{(2)}  & \multicolumn{2}{c}{(3)}  & \multicolumn{2}{c}{(4)}  & \multicolumn{2}{c}{F-test for balance} & \multicolumn{2}{c}{(3)-(2)} & \multicolumn{2}{c}{(4)-(2)} \\
+ & \multicolumn{2}{c}{Total}  & \multicolumn{2}{c}{Control}  & \multicolumn{2}{c}{Treatment A}  & \multicolumn{2}{c}{Treatment B}  & \multicolumn{2}{c}{across all groups} & \multicolumn{4}{c}{Pairwise t-test}  \\
+Variable & N & Mean/(SD) & N & Mean/(SD) & N & Mean/(SD) & N & Mean/(SD) & N & F-stat/P-value & N & P-value & N & P-value \\ \hline \\[-1.8ex] 
+age   & 588    & 40.488    & 236    & 41.216    & 178    & 40.028    & 174    & 39.971    & 588    & 0.738    & 414    & 0.326    & 410    & 0.278   \\
+ &   & (11.903)  &   & (11.656)  &   & (12.843)  &   & (11.234)  &   & 0.479  &   &  &   &  \\ [1ex]
+female   & 600    & 0.445    & 240    & 0.429    & 180    & 0.483    & 180    & 0.428    & 600    & 0.763    & 420    & 0.271    & 420    & 0.977   \\
+ &   & (0.497)  &   & (0.496)  &   & (0.501)  &   & (0.496)  &   & 0.466  &   &  &   &  \\ [1ex]
+educ\_years   & 600    & 7.173    & 240    & 7.033    & 180    & 7.328    & 180    & 7.206    & 600    & 0.371    & 420    & 0.395    & 420    & 0.619   \\
+ &   & (3.513)  &   & (3.487)  &   & (3.536)  &   & (3.539)  &   & 0.690  &   &  &   &  \\ [1ex]
+income   & 582    & 3739.015    & 234    & 3677.446    & 177    & 3802.506    & 171    & 3757.547    & 582    & 0.102    & 411    & 0.673    & 405    & 0.782   \\
+ &   & (2840.615)  &   & (3110.838)  &   & (2789.528)  &   & (2499.568)  &   & 0.903  &   &  &   &  \\ [1ex]
+land\_ha   & 591    & 1.341    & 237    & 1.321    & 178    & 1.373    & 176    & 1.336    & 591    & 0.156    & 415    & 0.582    & 413    & 0.865   \\
+ &   & (0.945)  &   & (0.878)  &   & (1.034)  &   & (0.943)  &   & 0.856  &   &  &   &  \\ [1ex]
+\hline \\[-1.8ex]
+F-test of joint significance (P-value) & &   & &   & &   & &   & &     & &  0.467    & &  0.747  \\
+F-test, number of observations & &   & &   & &   & &   & &   & &  400  & &  389  \\
+\hline \hline \\[-1.8ex]
+
+\end{tabular}

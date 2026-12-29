@@ -1,0 +1,27 @@
+%%% Table created in Stata by command iebaltab
+%%% (https://github.com/worldbank/ietoolkit)
+%%% (https://dimewiki.worldbank.org/iebaltab)
+%%% The command was specified exactly like this: 
+%%% iebaltab female educ_years hh_size has_phone, groupvar(treatment) order(2 0) onerow vce(cluster village) total ftest feqtest rowvarlabels grouplabels("0 Comparison @ 2 Arm B") totallabel(All households) nonote savecsv("../stata/iebaltab_onerow.csv") savetex("../stata/iebaltab_onerow.tex") replace
+
+\begin{tabular}{@{\extracolsep{5pt}}lcccccccc}
+\\[-1.8ex]\hline \hline \\[-1.8ex]
+ & \multicolumn{1}{c}{(1)}  & \multicolumn{1}{c}{(2)}  & \multicolumn{1}{c}{(3)}  & \multicolumn{1}{c}{(4)}  & \multicolumn{1}{c}{F-test for balance} & \multicolumn{1}{c}{(2)-(3)} & \multicolumn{1}{c}{(2)-(4)} & \multicolumn{1}{c}{(3)-(4)} \\
+ & \multicolumn{1}{c}{All households}  & \multicolumn{1}{c}{Arm B}  & \multicolumn{1}{c}{Comparison}  & \multicolumn{1}{c}{Treatment A}  & \multicolumn{1}{c}{across all groups} & \multicolumn{3}{c}{Pairwise t-test}  \\
+Variable & Mean/(SE) & Mean/(SE) & Mean/(SE) & Mean/(SE) & F-stat/P-value & Mean difference & Mean difference & Mean difference \\ \hline \\[-1.8ex] 
+Respondent is female   & 0.445    & 0.428    & 0.429    & 0.483    & 0.600    & -0.001    & -0.056    & -0.054   \\
+ & (0.022)  & (0.039)  & (0.035)  & (0.044)  & 0.552  &  &  &  \\ [1ex]
+Years of education   & 7.173    & 7.206    & 7.033    & 7.328    & 0.183    & 0.172    & -0.122    & -0.294   \\
+ & (0.192)  & (0.286)  & (0.331)  & (0.381)  & 0.833  &  &  &  \\ [1ex]
+Household size   & 4.588    & 4.506    & 4.483    & 4.811    & 1.700    & 0.022    & -0.306    & -0.328   \\
+ & (0.080)  & (0.127)  & (0.131)  & (0.149)  & 0.192  &  &  &  \\ [1ex]
+Owns a mobile phone   & 0.593    & 0.572    & 0.588    & 0.622    & 0.442    & -0.015    & -0.050    & -0.035   \\
+ & (0.022)  & (0.043)  & (0.033)  & (0.038)  & 0.645  &  &  &  \\ [1ex]
+\hline \\[-1.8ex]
+F-test of joint significance (F-stat) &   &   &   &   &     &  0.059    &  1.849    &  1.432  \\
+\hline \\[-1.8ex]
+Number of observations  & 600   & 180   & 240   & 180  & 600 & 420  & 360  & 420  \\
+Number of clusters & 60  & 18  & 24  & 18  & 60 & 42  & 36  & 42  \\
+\hline \hline \\[-1.8ex]
+
+\end{tabular}

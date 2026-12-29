@@ -1,0 +1,20 @@
+%%% Table created in Stata by command iebaltab
+%%% (https://github.com/worldbank/ietoolkit)
+%%% (https://dimewiki.worldbank.org/iebaltab)
+%%% The command was specified exactly like this: 
+%%% iebaltab age female income [fw=hh_size], groupvar(treatment) control(0) stats(pair(t)) feqtest nonote savecsv("../stata/iebaltab_fweight.csv") savetex("../stata/iebaltab_fweight.tex") replace
+
+\begin{tabular}{@{\extracolsep{5pt}}lcccccccccccc}
+\\[-1.8ex]\hline \hline \\[-1.8ex]
+ & \multicolumn{2}{c}{(1)}  & \multicolumn{2}{c}{(2)}  & \multicolumn{2}{c}{(3)}  & \multicolumn{2}{c}{F-test for balance} & \multicolumn{2}{c}{(2)-(1)} & \multicolumn{2}{c}{(3)-(1)} \\
+ & \multicolumn{2}{c}{Control}  & \multicolumn{2}{c}{Treatment A}  & \multicolumn{2}{c}{Treatment B}  & \multicolumn{2}{c}{across all groups} & \multicolumn{4}{c}{Pairwise t-test}  \\
+Variable & N & Mean/(SE) & N & Mean/(SE) & N & Mean/(SE) & N & F-stat/P-value & N & t-statistics & N & t-statistics \\ \hline \\[-1.8ex] 
+age   & 1058    & 40.913    & 854    & 40.393    & 784    & 40.138    & 2696    & 1.050    & 1912    & -0.932    & 1842    & -1.472   \\
+ &   & (0.349)  &   & (0.445)  &   & (0.390)  &   & 0.350  &   &  &   &  \\ [1ex]
+female   & 1076    & 0.414    & 866    & 0.477    & 811    & 0.443    & 2753    & 3.910**    & 1942    & 2.798***    & 1887    & 1.265   \\
+ &   & (0.015)  &   & (0.017)  &   & (0.017)  &   & 0.020  &   &  &   &  \\ [1ex]
+income   & 1047    & 3663.583    & 851    & 3713.533    & 768    & 3788.760    & 2666    & 0.420    & 1898    & 0.361    & 1815    & 0.890   \\
+ &   & (99.754)  &   & (91.985)  &   & (92.103)  &   & 0.657  &   &  &   &  \\ [1ex]
+\hline \hline \\[-1.8ex]
+
+\end{tabular}

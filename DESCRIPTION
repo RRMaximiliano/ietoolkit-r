@@ -1,0 +1,41 @@
+Package: ietoolkit
+Type: Package
+Title: Impact Evaluation Toolkit: An R Port of the DIME 'ietoolkit' Stata Package
+Version: 0.1.0
+Authors@R: c(
+    person("Rony", "Rodriguez-Ramirez", email = "maximiliano.rod.ra@gmail.com",
+           role = c("aut", "cre")),
+    person("DIME Analytics, The World Bank", role = "cph",
+           comment = "Authors of the original Stata 'ietoolkit' package")
+  )
+Description: Base R implementations of the commands in the Stata package
+    'ietoolkit' developed by DIME Analytics at the World Bank: balance tables
+    (iebaltab), difference-in-differences tables (ieddtab), one-to-one and
+    many-to-one matching on a continuous variable (iematch), guarded drops
+    (iedropone), guarded saves with metadata reports (iesave), DIME project
+    folders (iefolder), placeholder files for empty Git folders (iegitaddmd),
+    treatment-effect graphs (iegraph), kernel densities by treatment arm
+    (iekdensity) and session set-up (ieboilstart). Estimates reproduce the
+    Stata implementation, including its small-sample variance corrections.
+License: MIT + file LICENSE
+URL: https://github.com/RRMaximiliano/ietoolkit-r, https://rrmaximiliano.github.io/ietoolkit-r/
+BugReports: https://github.com/RRMaximiliano/ietoolkit-r/issues
+Depends: R (>= 4.1.0)
+Imports:
+    stats,
+    utils,
+    graphics,
+    grDevices,
+    tools
+Suggests:
+    haven,
+    openxlsx,
+    readxl,
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+Config/testthat/edition: 3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+LazyData: true
+Config/roxygen2/version: 8.1.1

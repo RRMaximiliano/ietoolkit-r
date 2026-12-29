@@ -1,0 +1,22 @@
+%%% Table created in Stata by command iebaltab
+%%% (https://github.com/worldbank/ietoolkit)
+%%% (https://dimewiki.worldbank.org/iebaltab)
+%%% The command was specified exactly like this: 
+%%% iebaltab income age constant arm_copy, groupvar(treatment) covariates(pop_neg) feqtest nonote savecsv("../stata/iebaltab_edge.csv") savetex("../stata/iebaltab_edge.tex") replace
+
+\begin{tabular}{@{\extracolsep{5pt}}lcccccccccccccc}
+\\[-1.8ex]\hline \hline \\[-1.8ex]
+ & \multicolumn{2}{c}{(1)}  & \multicolumn{2}{c}{(2)}  & \multicolumn{2}{c}{(3)}  & \multicolumn{2}{c}{F-test for balance} & \multicolumn{2}{c}{(1)-(2)} & \multicolumn{2}{c}{(1)-(3)} & \multicolumn{2}{c}{(2)-(3)} \\
+ & \multicolumn{2}{c}{Control}  & \multicolumn{2}{c}{Treatment A}  & \multicolumn{2}{c}{Treatment B}  & \multicolumn{2}{c}{across all groups} & \multicolumn{6}{c}{Pairwise t-test}  \\
+Variable & N & Mean/(SE) & N & Mean/(SE) & N & Mean/(SE) & N & F-stat/P-value & N & Mean difference & N & Mean difference & N & Mean difference \\ \hline \\[-1.8ex] 
+income   & 234    & 3677.446    & 177    & 3802.506    & 171    & 3757.547    & 582    & 316.955***    & .v    & .v    & 405    & -80.101***    & 348    & 44.958***   \\
+ &   & (203.362)  &   & (209.674)  &   & (191.147)  &   & 0.000  &   &  &   &  &   &  \\ [1ex]
+age   & 236    & 41.216    & 178    & 40.028    & 174    & 39.971    & 579    & 1.673    & 405    & 1.188    & 404    & 1.245*    & 349    & 0.057   \\
+ &   & (0.759)  &   & (0.963)  &   & (0.852)  &   & 0.189  &   &  &   &  &   &  \\ [1ex]
+constant   & 240    & 1.000    & 180    & 1.000    & 180    & 1.000    & .n    & .n    & .n    & .n    & .n    & .n    & .n    & .n   \\
+ &   & (0.000)  &   & (0.000)  &   & (0.000)  &   & .n  &   &  &   &  &   &  \\ [1ex]
+arm\_copy   & 240    & 0.000    & 180    & 1.000    & 180    & 2.000    & .v    & .v    & .v    & .v    & .v    & .v    & .v    & .v   \\
+ &   & (0.000)  &   & (0.000)  &   & (0.000)  &   & .v  &   &  &   &  &   &  \\ [1ex]
+\hline \hline \\[-1.8ex]
+
+\end{tabular}

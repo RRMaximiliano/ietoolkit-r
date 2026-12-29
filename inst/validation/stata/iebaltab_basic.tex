@@ -1,0 +1,22 @@
+%%% Table created in Stata by command iebaltab
+%%% (https://github.com/worldbank/ietoolkit)
+%%% (https://dimewiki.worldbank.org/iebaltab)
+%%% The command was specified exactly like this: 
+%%% iebaltab age female educ_years income, groupvar(treatment) nonote savecsv("../stata/iebaltab_basic.csv") savetex("../stata/iebaltab_basic.tex") replace
+
+\begin{tabular}{@{\extracolsep{5pt}}lcccccccccccc}
+\\[-1.8ex]\hline \hline \\[-1.8ex]
+ & \multicolumn{2}{c}{(1)}  & \multicolumn{2}{c}{(2)}  & \multicolumn{2}{c}{(3)}  & \multicolumn{2}{c}{(1)-(2)} & \multicolumn{2}{c}{(1)-(3)} & \multicolumn{2}{c}{(2)-(3)} \\
+ & \multicolumn{2}{c}{Control}  & \multicolumn{2}{c}{Treatment A}  & \multicolumn{2}{c}{Treatment B}  & \multicolumn{6}{c}{Pairwise t-test}  \\
+Variable & N & Mean/(SE) & N & Mean/(SE) & N & Mean/(SE) & N & Mean difference & N & Mean difference & N & Mean difference \\ \hline \\[-1.8ex] 
+age   & 236    & 41.216    & 178    & 40.028    & 174    & 39.971    & 414    & 1.188    & 410    & 1.245    & 352    & 0.057   \\
+ &   & (0.759)  &   & (0.963)  &   & (0.852)  &   &  &   &  &   &  \\ [1ex]
+female   & 240    & 0.429    & 180    & 0.483    & 180    & 0.428    & 420    & -0.054    & 420    & 0.001    & 360    & 0.056   \\
+ &   & (0.032)  &   & (0.037)  &   & (0.037)  &   &  &   &  &   &  \\ [1ex]
+educ\_years   & 240    & 7.033    & 180    & 7.328    & 180    & 7.206    & 420    & -0.294    & 420    & -0.172    & 360    & 0.122   \\
+ &   & (0.225)  &   & (0.264)  &   & (0.264)  &   &  &   &  &   &  \\ [1ex]
+income   & 234    & 3677.446    & 177    & 3802.506    & 171    & 3757.547    & 411    & -125.059    & 405    & -80.101    & 348    & 44.958   \\
+ &   & (203.362)  &   & (209.674)  &   & (191.147)  &   &  &   &  &   &  \\ [1ex]
+\hline \hline \\[-1.8ex]
+
+\end{tabular}
